@@ -18,7 +18,7 @@ pnpm build
 cd temp_deploy
 
 # Check if dist directory exists
-if [ ! -d "../public" ]; then
+if [ ! -d "../dist" ]; then
         echo "❌ Build failed - dist directory not found"
         exit 1
 fi
@@ -47,7 +47,7 @@ rm -rf `find . -maxdepth 1 ! -name .git ! -name .`
 
 # Copy built files
 echo "📋 Copying built files..."
-cp -rf ../../public/* .
+cp -rf ../../dist/* .
 
 # Add CNAME file for custom domain
 echo "🌐 Adding CNAME file..."

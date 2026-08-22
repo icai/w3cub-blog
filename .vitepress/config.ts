@@ -38,14 +38,11 @@ export default defineConfig({
   // 禁用 VitePress 暗色模式，站点始终按 greyshade 浅色主题渲染
   appearance: false,
 
-  // 源码目录：docs（publicDir 默认 docs/public，outDir 为根 public，二者分离）
+  // 源码目录：docs（publicDir 默认 docs/public，outDir 为根 dist，二者分离）
   srcDir: 'docs',
 
-  // 排除 src 下非页面的 .md（如 assets/ 里的主题源文件、reveal.js 自带文档）
-  srcExclude: ['assets/**'],
-
-  // 输出目录（相对项目根）：public/
-  outDir: 'public',
+  // 输出目录（相对项目根）：dist/（与静态源 docs/public 区分，避免混淆）
+  outDir: 'dist',
 
   base: '/',
 
@@ -130,6 +127,11 @@ export default defineConfig({
 
   vite: {
     plugins: [blog.vitePlugin(), htmlPages.vitePlugin(), slides.vitePlugin()],
+    // @lucide/vue 会 require 一份独立的 vue，导致 SSR 下 inject() 读不到渲染实例而崩溃。
+    // 将其打进 SSR bundle，统一 vue 模块实例。
+    ssr: {
+      noExternal: ['@lucide/vue'],
+    },
     // 使用 Dart Sass 现代编译器 API，消除 legacy-js-api 弃用警告
     css: {
       preprocessorOptions: {

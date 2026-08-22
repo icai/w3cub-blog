@@ -20,7 +20,7 @@ Terry Cai 的个人技术博客（VitePress 重构版）。从旧 Jekyll/Octopre
 ```bash
 pnpm install
 pnpm dev        # 本地开发，默认 http://localhost:5173
-pnpm build      # 生产构建，输出到 public/
+pnpm build      # 生产构建，输出到 dist/
 pnpm preview    # 本地预览构建产物
 pnpm typecheck  # TypeScript 类型检查
 ```
@@ -50,7 +50,7 @@ pnpm typecheck  # TypeScript 类型检查
 │   ├── markdown-toc.ts           # [TOC] -> 目录 的 markdown-it 插件
 │   └── site-config.ts            # 站点全局配置（标题/社交/分享开关/格言...）
 ├── deploy.sh                     # 本地一键构建并推送 gh-pages
-└── public/                       # 构建产物（git 忽略）
+└── dist/                          # 构建产物（git 忽略）
 ```
 
 ## 内容管理
@@ -108,7 +108,7 @@ originalurl: "https://..." # 翻译文章原文链接（配合 translate）
 
 推送到 `main` 分支即自动构建并部署到 `gh-pages` 分支（GitHub Pages）：
 
-- 构建命令 `pnpm build`，产物目录 `public/`
+- 构建命令 `pnpm build`，产物目录 `dist/`
 - 自动写入 `CNAME`（`blog.w3cub.com`）支持自定义域名
 - 需在仓库 Settings → Pages 将来源设为 `gh-pages` 分支
 

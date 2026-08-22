@@ -33,10 +33,10 @@ jobs:
       - name: Build
         run: pnpm build
       - name: Add CNAME
-        run: echo "blog.w3cub.com" > public/CNAME
+        run: echo "blog.w3cub.com" > dist/CNAME
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: public
+          publish_dir: dist
           publish_branch: gh-pages
