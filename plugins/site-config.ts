@@ -112,6 +112,8 @@ export const siteConfig: W3cubSiteConfig = {
   ],
   social: [
     { icon: 'github', url: 'https://github.com/icai', title: 'GitHub' },
+    { icon: 'twitter', url: 'https://x.com/RainAchi', title: 'X (Twitter)' },
+    { icon: 'facebook', url: 'https://www.facebook.com/terry.cai.7921', title: 'Facebook' },
     { icon: 'rss', url: '/atom.xml', title: 'RSS' },
   ],
   share: {
