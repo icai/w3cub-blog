@@ -1,0 +1,165 @@
+// GitHub-style Table Styling
+// ==========================
+// Clean, modern table styling inspired by GitHub markdown tables
+
+// Base table container
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1.5em 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+// Main table styles
+.entry-content table,
+.post-content table,
+.page-content table {
+  width: 100%;
+  max-width: 100%;
+  margin: 1.5em 0;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+// Table header
+.entry-content thead,
+.post-content thead,
+.page-content thead {
+  background-color: #f6f8fa;
+}
+
+.entry-content th,
+.post-content th,
+.page-content th {
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 600;
+  color: #24292f;
+  border-bottom: 2px solid #d0d7de;
+  white-space: nowrap;
+  background: linear-gradient(to bottom, #f6f8fa, #eaecef);
+}
+
+// Table cells
+.entry-content td,
+.post-content td,
+.page-content td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid #d0d7de;
+  vertical-align: middle;
+  color: #24292f;
+}
+
+// Hover effect for rows
+.entry-content tr:hover,
+.post-content tr:hover,
+.page-content tr:hover {
+  background-color: #f6f8fa;
+}
+
+// Last row border
+.entry-content tr:last-child td,
+.post-content tr:last-child td,
+.page-content tr:last-child td {
+  border-bottom: 0;
+}
+
+// Striped rows (optional)
+.entry-content tr:nth-child(even),
+.post-content tr:nth-child(even),
+.page-content tr:nth-child(even) {
+  background-color: transparent;
+}
+
+// Borders
+.entry-content table,
+.post-content table,
+.page-content table {
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+}
+
+// Alignment classes for markdown tables
+.entry-content table th[align="center"],
+.entry-content table td[align="center"],
+.post-content table th[align="center"],
+.post-content table td[align="center"],
+.page-content table th[align="center"],
+.page-content table td[align="center"] {
+  text-align: center;
+}
+
+.entry-content table th[align="right"],
+.entry-content table td[align="right"],
+.post-content table th[align="right"],
+.post-content table td[align="right"],
+.page-content table th[align="right"],
+.page-content table td[align="right"] {
+  text-align: right;
+}
+
+// Responsive table for mobile
+@media screen and (max-width: 768px) {
+  .entry-content table,
+  .post-content table,
+  .page-content table {
+    display: block;
+  }
+  
+  .entry-content thead,
+  .post-content thead,
+  .page-content thead {
+    display: none;
+  }
+  
+  .entry-content tr,
+  .post-content tr,
+  .page-content tr {
+    display: block;
+    margin-bottom: 1.5em;
+    border: 1px solid #d0d7de;
+    border-radius: 4px;
+  }
+  
+  .entry-content td,
+  .post-content td,
+  .page-content td {
+    display: block;
+    text-align: right;
+    padding: 8px 16px;
+    border-bottom: 1px solid #d0d7de;
+  }
+  
+  .entry-content td:last-child,
+  .post-content td:last-child,
+  .page-content td:last-child {
+    border-bottom: 0;
+  }
+  
+  .entry-content td::before,
+  .post-content td::before,
+  .page-content td::before {
+    content: attr(data-label);
+    float: left;
+    font-weight: 600;
+    color: #24292f;
+  }
+}
+
+// Emoji alignment fix for tables
+.entry-content table .emoji,
+.post-content table .emoji,
+.page-content table .emoji {
+  vertical-align: middle;
+  margin: 0 2px;
+}
+
+// Checkbox/table icon alignment
+.entry-content table i,
+.post-content table i,
+.page-content table i {
+  vertical-align: middle;
+}

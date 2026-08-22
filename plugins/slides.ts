@@ -1,0 +1,342 @@
+/**
+ * vitepress:w3cub-slides —— 将 Markdown 幻灯片数据源渲染为 PPT 页面
+ *
+ * 数据源约定（docs/_slides，原 Jekyll source/_slides 迁移而来）：
+ *  - 每场演讲是一个带 Jekyll frontmatter 的 .markdown / .md 文件：
+ *      ---
+ *      layout: slides
+ *      published: true
+ *      title: "Ruby Bus Presentation"
+ *      description: ...
+ *      keywords: ruby, slide, guide
+ *      date: 2015-07-05T04:22:26+00:00
+ *      comments: true
+ *      author: Terry Cai
+ *      slides: blood
+ *      ---
+ *  - 正文以 {% slide %} 分页（兼容 {%slide%} / {% slide_top %} / {% slide_bottom %}），
+ *    以 {% endslide %} 收尾；图片使用 Jekyll 资源标签 {%asset path @path %}
+ *
+ * 插件功能：
+ *  - 扫描 docs/_slides/*.{md,markdown}，解析 frontmatter（js-yaml）
+ *  - 按 {% slide %} 拆分正文，用 markdown-it 将每张幻灯片渲染为 HTML 数组
+ *  - 解析 {%asset xxx @path %} 为源资源（docs/public/assets 下的源文件，构建时原样输出；
+ *    不引用 Jekyll 编译出的 xxx-<hash>.<ext> 指纹文件）
+ *  - 通过虚拟模块暴露数据：virtual:w3cub:slides（SlidesPage 列表 / SlidesDeck 播放共用）
+ *  - 为每场演讲生成页面 stub：docs/slides/<name>/index.md（挂载 <SlidesDeck deck="name" />），
+ *    并清理已删除 / 未发布的 stub；stub 在 createSlides 时即生成，赶在 VitePress 扫描页面之前
+ *  - 开发模式监听数据源目录变更并触发整页刷新
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { load as yamlLoad } from 'js-yaml'
+import type { Plugin } from 'vite'
+import MarkdownIt from 'markdown-it'
+
+/* ------------------------------------------------------------------ */
+/* 类型定义                                                             */
+/* ------------------------------------------------------------------ */
+
+export interface SlideFrontmatter {
+  layout?: string
+  published?: boolean
+  title?: string
+  description?: string
+  keywords?: string
+  date?: unknown
+  comments?: boolean
+  author?: string
+  /** reveal.js 主题名，如 blood / solarized */
+  slides?: string
+  [key: string]: unknown
+}
+
+export interface SlideData {
+  /** 页面名：文件名（不含扩展名），如 ruby-bus-get-start */
+  name: string
+  /** 演示页站点路由（含尾斜杠），如 /slides/ruby-bus-get-start/ */
+  route: string
+  /** 站点绝对路由别名（= route，供组件 href 使用） */
+  url: string
+  /** 数据源绝对路径 */
+  source: string
+  /** frontmatter 原始元数据 */
+  frontmatter: SlideFrontmatter
+  title: string
+  description: string
+  keywords: string
+  author: string
+  /** 规范化日期 YYYY-MM-DD */
+  date: string
+  published: boolean
+  /** 主题名（frontmatter.slides），默认 blood */
+  theme: string
+  /** 每张幻灯片的原始 markdown */
+  slidesMarkdown: string[]
+  /** 每张幻灯片渲染后的 HTML */
+  slidesHtml: string[]
+}
+
+export interface SlidesOptions {
+  /** 数据源目录（绝对路径或相对项目根），默认 docs/_slides */
+  sourceDir?: string
+  /** 生成的演讲页面 stub 目录（相对项目根），默认 docs/slides */
+  pageDir?: string
+  /** 指纹资源目录（相对项目根），默认 docs/public/assets */
+  assetsDir?: string
+}
+
+/* ------------------------------------------------------------------ */
+/* 解析辅助                                                             */
+/* ------------------------------------------------------------------ */
+
+const VIRTUAL = '\0virtual:w3cub:slides'
+const VIRTUAL_ID = 'virtual:w3cub:slides'
+
+/** 幻灯片 markdown 渲染器（与博客插件一致：html / breaks / linkify） */
+const md = new MarkdownIt({ html: true, breaks: true, linkify: true })
+
+/** 分页标签：{% slide %} / {%slide%} / {% slide_top %} / {% slide_bottom %} */
+const SLIDE_RE = /\{%-?\s*slide(?:_top|_bottom)?\s*-?%\}/gi
+const ENDSLIDE_RE = /\{%-?\s*endslide\s*-?%\}/gi
+/** Jekyll 图片语法：![alt]({%asset path @path %} =WxH)，尺寸可选 */
+const IMAGE_RE =
+  /!\[([^\]]*)\]\(\{%-?\s*asset\s+([^%]+?)\s+@path\s*-?%\}(\s*=\s*(\d+)\s*x\s*(\d+))?\s*\)/gi
+/** 独立资源标签（非图片上下文）：{%asset path @path %} */
+const ASSET_RE = /\{%-?\s*asset\s+([^%]+?)\s+@path\s*-?%\}/gi
+
+/** 解析 Jekyll frontmatter，返回 { frontmatter, body } */
+function extractFrontmatter(raw: string): { frontmatter: SlideFrontmatter; body: string } {
+  const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/)
+  if (!m) return { frontmatter: {}, body: raw }
+  let frontmatter: SlideFrontmatter = {}
+  try {
+    const loaded = yamlLoad(m[1])
+    if (loaded && typeof loaded === 'object') frontmatter = loaded as SlideFrontmatter
+  } catch {
+    frontmatter = {}
+  }
+  return { frontmatter, body: raw.slice(m[0].length) }
+}
+
+/** 把日期规范化为 YYYY-MM-DD（js-yaml 可能解析为 Date 对象） */
+function normalizeDate(d: unknown): string {
+  if (!d) return ''
+  const s = d instanceof Date ? d.toISOString() : String(d)
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/)
+  return m ? `${m[1]}-${m[2]}-${m[3]}` : s.slice(0, 10)
+}
+
+function str(v: unknown): string {
+  return v == null ? '' : String(v)
+}
+
+/** 把正文按 {% slide %} 拆分为幻灯片 markdown 数组（去掉空块与 {% endslide %}） */
+function splitSlides(body: string): string[] {
+  return body
+    .replace(ENDSLIDE_RE, '')
+    .split(SLIDE_RE)
+    .map((s) => s.trim())
+    .filter(Boolean)
+}
+
+/**
+ * 扫描 docs/public/assets，建立「源文件路径 -> 站内 URL」映射。
+ * 只登记无指纹的源文件（跳过 Jekyll 编译输出的 xxx-<hash>.<ext>），
+ * 这样 {%asset xxx @path %} 引用的始终是源文件，由 VitePress 构建原样输出。
+ * 同时登记「相对路径」（posts/ruby-bus/ruby_logo.png）与「裸文件名」（ruby_logo.png）
+ * 两个 key，兼容两种写法。
+ */
+function buildAssetMap(assetsDir: string): Map<string, string> {
+  const map = new Map<string, string>()
+  if (!fs.existsSync(assetsDir)) return map
+  const walk = (dir: string, prefix: string) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name.startsWith('.')) continue
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) {
+        walk(full, path.join(prefix, entry.name))
+      } else {
+        // 跳过指纹文件，避免引用到 Jekyll 编译输出
+        if (/^.*-[0-9a-f]{32,}\.\w+$/.test(entry.name)) continue
+        const rel = path.relative(assetsDir, full).split(path.sep).join('/')
+        const url = `/assets/${rel}`
+        const relKey = prefix ? `${prefix}/${entry.name}`.split(path.sep).join('/') : entry.name
+        if (!map.has(relKey)) map.set(relKey, url)
+        if (!map.has(entry.name)) map.set(entry.name, url)
+      }
+    }
+  }
+  walk(assetsDir, '')
+  return map
+}
+
+/**
+ * 解析正文中的 Jekyll 资源：
+ *  - 完整图片语法 ![alt]({%asset path @path %} =WxH) 转为 <img width height>（保留 kramdown 尺寸）
+ *  - 独立资源标签 {%asset path @path %} 替换为站内 URL
+ */
+function resolveAssets(mdText: string, assets: Map<string, string>): string {
+  let out = mdText.replace(IMAGE_RE, (_m, alt: string, key: string, _sz: string, w: string, h: string) => {
+    const src = assets.get(key.trim()) ?? `/assets/${key.trim()}`
+    const attrs = [`src="${src}"`, `alt="${alt}"`]
+    if (w && h) attrs.push(`width="${w}"`, `height="${h}"`)
+    return `<img ${attrs.join(' ')} />`
+  })
+  out = out.replace(ASSET_RE, (_m, key: string) => {
+    return assets.get(key.trim()) ?? `/assets/${key.trim()}`
+  })
+  return out
+}
+
+/** 解析单个数据源文件，返回幻灯片数据（无有效分页则返回 null） */
+function parseSource(full: string, name: string, assetsDir: string): SlideData | null {
+  let raw: string
+  try {
+    raw = fs.readFileSync(full, 'utf8')
+  } catch {
+    return null
+  }
+  const { frontmatter, body } = extractFrontmatter(raw)
+  const blocks = splitSlides(body)
+  if (!blocks.length) return null
+
+  const assets = buildAssetMap(assetsDir)
+  const slidesMarkdown = blocks.map((b) => resolveAssets(b, assets))
+  const route = `/slides/${name}/`
+
+  return {
+    name,
+    route,
+    url: route,
+    source: full,
+    frontmatter,
+    title: str(frontmatter.title),
+    description: str(frontmatter.description),
+    keywords: str(frontmatter.keywords),
+    author: str(frontmatter.author),
+    date: normalizeDate(frontmatter.date),
+    published: frontmatter.published !== false,
+    theme: str(frontmatter.slides) || 'blood',
+    slidesMarkdown,
+    slidesHtml: slidesMarkdown.map((s) => md.render(s)),
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 主插件                                                               */
+/* ------------------------------------------------------------------ */
+
+export function createSlides(options: SlidesOptions = {}) {
+  const sourceDir = path.resolve(process.cwd(), options.sourceDir ?? 'docs/_slides')
+  const pageDir = path.resolve(process.cwd(), options.pageDir ?? 'docs/slides')
+  const assetsDir = path.resolve(process.cwd(), options.assetsDir ?? 'docs/public/assets')
+
+  let items: SlideData[] = []
+
+  function scan() {
+    const result: SlideData[] = []
+    if (!fs.existsSync(sourceDir)) {
+      items = result
+      return
+    }
+    for (const entry of fs.readdirSync(sourceDir, { withFileTypes: true })) {
+      if (entry.isDirectory()) continue
+      if (!/\.(markdown|md)$/i.test(entry.name)) continue
+      const name = entry.name.replace(/\.(markdown|md)$/i, '')
+      const slide = parseSource(path.join(sourceDir, entry.name), name, assetsDir)
+      if (slide) result.push(slide)
+    }
+    items = result.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name))
+  }
+
+  /**
+   * 为每场已发布演讲生成页面 stub（docs/slides/<name>/index.md），挂载 <SlidesDeck />；
+   * 同时清理已删除 / 未发布的演讲 stub。在 createSlides 时立即执行一次，
+   * 确保 VitePress 扫描 srcDir 页面之前 stub 已就绪。
+   */
+  function syncPages() {
+    if (!items.length) return
+    fs.mkdirSync(pageDir, { recursive: true })
+
+    const wanted = new Set<string>()
+    for (const s of items) {
+      if (!s.published) continue
+      wanted.add(s.name)
+      const dir = path.join(pageDir, s.name)
+      fs.mkdirSync(dir, { recursive: true })
+      const file = path.join(dir, 'index.md')
+      const content =
+        '---\n' +
+        'layout: page\n' +
+        `title: ${JSON.stringify(s.title)}\n` +
+        '---\n\n' +
+        `<SlidesDeck deck="${s.name}" />\n`
+      if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== content) {
+        fs.writeFileSync(file, content, 'utf8')
+      }
+    }
+
+    // 清理不再需要（源文件删除或未发布）的演讲 stub，避免残留 404 页面
+    for (const entry of fs.readdirSync(pageDir, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue
+      if (wanted.has(entry.name)) continue
+      const genFile = path.join(pageDir, entry.name, 'index.md')
+      if (fs.existsSync(genFile) && fs.readFileSync(genFile, 'utf8').includes('<SlidesDeck')) {
+        fs.rmSync(path.join(pageDir, entry.name), { recursive: true, force: true })
+      }
+    }
+  }
+
+  // 首次同步：此时 VitePress 尚未扫描页面，写入的 stub 会被识别为页面
+  scan()
+  syncPages()
+
+  const vitePlugin = (): Plugin => ({
+    name: 'vitepress:w3cub-slides',
+    enforce: 'pre',
+
+    configResolved() {
+      scan()
+      syncPages()
+    },
+
+    configureServer(server) {
+      try {
+        server.watcher.add(sourceDir)
+      } catch {
+        /* 目录不存在时忽略 */
+      }
+      const reload = () => {
+        scan()
+        syncPages()
+        server.ws.send({ type: 'full-reload' })
+      }
+      server.watcher.on('add', (f) => {
+        if (f.startsWith(sourceDir)) reload()
+      })
+      server.watcher.on('unlink', (f) => {
+        if (f.startsWith(sourceDir)) reload()
+      })
+      server.watcher.on('change', (f) => {
+        if (f.startsWith(sourceDir)) reload()
+      })
+    },
+
+    resolveId(id) {
+      return id === VIRTUAL_ID ? VIRTUAL : undefined
+    },
+
+    load(id) {
+      if (id !== VIRTUAL) return undefined
+      return `export default ${JSON.stringify(items)}`
+    },
+  })
+
+  return {
+    items,
+    vitePlugin,
+  }
+}
+
+export type SlidesPlugin = ReturnType<typeof createSlides>

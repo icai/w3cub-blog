@@ -1,0 +1,605 @@
+/**
+ * vitepress:w3cub-blog —— W3cub Blog 的 VitePress 内容插件
+ *
+ * 功能：
+ *  - 扫描 docs/_posts/*.md（原 Octopress/Jekyll 格式文件名 YYYY-MM-DD-slug.md）
+ *  - 解析 frontmatter（title / categories / tags / comments / date 等）
+ *  - 通过 rewrites 将每篇帖子映射为原 URL：/blog/YYYY/MM/DD/slug/
+ *  - 提供虚拟模块数据：virtual:w3cub:posts / :categories / :tags / :archives
+ *  - 开发模式监听 _posts 目录变更并触发整页刷新
+ *  - 构建结束后生成 atom.xml 与 sitemap.xml
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import type { Plugin } from 'vite'
+import type { SiteConfig } from 'vitepress'
+import MarkdownIt from 'markdown-it'
+import { siteConfig, type W3cubSiteConfig } from './site-config'
+
+/* ------------------------------------------------------------------ */
+/* 类型定义                                                             */
+/* ------------------------------------------------------------------ */
+
+export interface W3cubPost {
+  /** 文件名，如 2012-11-10-music-city-hall.md */
+  file: string
+  /** 重写后的相对路径，如 blog/2012/11/10/music-city-hall.md */
+  relativePath: string
+  title: string
+  /** 原始 frontmatter date 字符串 */
+  date: string
+  /** 规范化日期 YYYY-MM-DD */
+  year: string
+  month: string
+  day: string
+  slug: string
+  /** 站点相对路由（含尾斜杠） */
+  route: string
+  /** 站点绝对 URL */
+  url: string
+  categories: string[]
+  tags: string[]
+  comments: boolean
+  layout: string
+  /** 摘要原始 markdown（<!--more--> 之前） */
+  excerpt: string
+  /** 摘要渲染后的 HTML */
+  excerptHtml: string
+  /** 是否存在 <!--more--> 分隔符（有则列表页显示 "Read on" 链接） */
+  hasMore: boolean
+  /** 是否显示版权声明（frontmatter statement: true） */
+  statement: boolean
+  /** 是否为翻译文章（frontmatter translate: true） */
+  translate: boolean
+  /** 原文标题（翻译文章） */
+  originaltitle?: string
+  /** 原文链接（翻译文章） */
+  originalurl?: string
+}
+
+export interface W3cubArchiveGroup {
+  year: string
+  months: { month: string; posts: W3cubPost[] }[]
+}
+
+export interface W3cubTaxonomy {
+  name: string
+  /** 用于 URL 的 slug（对齐旧站 Jekyll to_url 产物） */
+  slug: string
+  count: number
+  posts: W3cubPost[]
+}
+
+export interface W3cubBlogOptions {
+  /** _posts 目录（相对项目根） */
+  postsDir?: string
+  /** 路由前缀，默认 /blog */
+  routePrefix?: string
+  /** 站点地址（用于生成绝对 URL / atom / sitemap） */
+  baseUrl?: string
+  /** 首页每页文章数，默认 10 */
+  pageSize?: number
+  /** atom 订阅条数，默认 20 */
+  feedCount?: number
+  /** 自动生成标签/分类详情页 stub 的父目录（相对项目根），默认 docs/blog */
+  taxonomyPageDir?: string
+  /** 自动生成分页 stub 的目录（相对项目根），默认 docs/posts */
+  paginationPageDir?: string
+  /** 站点全局配置（标题/作者/社交/Disqus/GA 等），默认见 site-config.ts */
+  site?: W3cubSiteConfig
+}
+
+/* ------------------------------------------------------------------ */
+/* 轻量 frontmatter 解析器（支持本博客所用到的 YAML 子集）                  */
+/* ------------------------------------------------------------------ */
+
+function unquote(s: string): string {
+  const t = s.trim()
+  if (t.length >= 2) {
+    const c = t[0]
+    const last = t[t.length - 1]
+    if ((c === '"' && last === '"') || (c === "'" && last === "'")) {
+      return t.slice(1, -1)
+    }
+    // 中文引号
+    if (c === '“' && last === '”') return t.slice(1, -1)
+  }
+  return t
+}
+
+function parseScalar(raw: string): string | boolean | number {
+  const v = raw.trim()
+  if (v === 'true') return true
+  if (v === 'false') return false
+  if (/^-?\d+(\.\d+)?$/.test(v)) return Number(v)
+  return unquote(v)
+}
+
+function parseList(raw: string): string[] {
+  const v = raw.trim()
+  if (v.startsWith('[') && v.endsWith(']')) {
+    return v
+      .slice(1, -1)
+      .split(',')
+      .map((s) => String(parseScalar(s)))
+      .filter(Boolean)
+  }
+  const s = parseScalar(v)
+  return s === true || s === false || s === undefined || s === null
+    ? []
+    : [String(s)]
+}
+
+interface RawFrontmatter {
+  [key: string]: string | boolean | number | string[] | undefined
+}
+
+function parseFrontmatter(content: string): { data: RawFrontmatter; body: string } {
+  const data: RawFrontmatter = {}
+  const m = content.match(/^\ufeff?---\r?\n([\s\S]*?)\r?\n---\r?\n?/)
+  if (!m) return { data, body: content }
+  const block = m[1]
+  for (const line of block.split(/\r?\n/)) {
+    const idx = line.indexOf(':')
+    if (idx <= 0) continue
+    const key = line.slice(0, idx).trim()
+    const raw = line.slice(idx + 1).trim()
+    if (!key) continue
+    if (raw.startsWith('[')) {
+      // 流式数组可能换行，这里仅处理单行；多行数组暂不支持
+      data[key] = parseList(raw)
+    } else {
+      data[key] = parseScalar(raw)
+    }
+  }
+  return { data, body: content.slice(m[0].length) }
+}
+
+/* ------------------------------------------------------------------ */
+/* 标签 / 分类 slug 化（对齐原 Jekyll StringEx#to_url）                    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * 历史遗留标签（中文等）无法用通用规则还原成旧站 URL，直接映射到 Jekyll 产物。
+ * 新内容建议使用 ASCII 标签，会被下方通用规则自动处理。
+ */
+const SLUG_OVERRIDES: Record<string, string> = {
+  知乎: 'zhi-hu',
+  '总结，n2017': 'zong-jie-,n2017',
+}
+
+/** 与 Jekyll to_url 行为对齐：小写、空格/下划线 -> 连字符，去掉其余标点。
+ * 注：VitePress 对所有文件路由一律转为小写输出，因此 slug 统一小写以保持一致。 */
+function toUrl(name: string): string {
+  const hit = SLUG_OVERRIDES[name]
+  if (hit) return hit
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, '-')
+    .replace(/[^\w\u4e00-\u9fa5-]+/g, '-')
+    .replace(/-{2,}/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+/* ------------------------------------------------------------------ */
+/* 主插件                                                               */
+/* ------------------------------------------------------------------ */
+
+const VIRTUAL_PREFIX = '\0virtual:w3cub:'
+
+function scanFiles(dir: string): string[] {
+  if (!fs.existsSync(dir)) return []
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isFile() && /^\d{4}-\d{2}-\d{2}-.+\.(?:md|markdown|mdown)$/.test(e.name))
+    .map((e) => e.name)
+    .sort()
+}
+
+export function createW3cubBlog(options: W3cubBlogOptions = {}) {
+  const postsDir = path.resolve(process.cwd(), options.postsDir ?? 'docs/_posts')
+  const routePrefix = (options.routePrefix ?? '/blog').replace(/\/+$/, '')
+  const baseUrl = (options.baseUrl ?? siteConfig.url).replace(/\/+$/, '')
+  const pageSize = options.pageSize ?? 10
+  const feedCount = options.feedCount ?? 20
+  const taxonomyPageDir = path.resolve(process.cwd(), options.taxonomyPageDir ?? 'docs/blog')
+  const paginationPageDir = path.resolve(process.cwd(), options.paginationPageDir ?? 'docs/posts')
+  const site: W3cubSiteConfig = { ...siteConfig, ...options.site, url: baseUrl }
+
+  let posts: W3cubPost[] = []
+  const md = new MarkdownIt({ html: true, breaks: true, linkify: true })
+
+  function scan() {
+    const files = scanFiles(postsDir)
+    const list: W3cubPost[] = []
+
+    for (const file of files) {
+      const fm = file.match(/^(\d{4})-(\d{2})-(\d{2})-(.+)\.(?:md|markdown|mdown)$/)
+      if (!fm) continue
+      const [, year, month, day, slug] = fm
+      const full = fs.readFileSync(path.join(postsDir, file), 'utf8')
+      const { data } = parseFrontmatter(full)
+
+      const categories = Array.isArray(data.categories)
+        ? data.categories
+        : data.categories
+          ? [String(data.categories)]
+          : data.category
+            ? [String(data.category)]
+            : []
+      const tags = Array.isArray(data.tags)
+        ? data.tags
+        : data.tags
+          ? [String(data.tags)]
+          : []
+
+      const route = `${routePrefix}/${year}/${month}/${day}/${slug}/`
+      const dateStr = String(data.date || `${year}-${month}-${day}`)
+      const comments = data.comments !== false
+      const statement = data.statement === true
+      const translate = data.translate === true
+
+      // 摘要：<!--more--> 之前的部分
+      const hasMore = /<!--\s*more\s*-->/i.test(full)
+      let excerpt = full.split(/<!--\s*more\s*-->/i)[0] ?? ''
+      // 去掉 frontmatter
+      const fmEnd = excerpt.match(/^\ufeff?---\r?\n[\s\S]*?\r?\n---\r?\n?/)
+      if (fmEnd) excerpt = excerpt.slice(fmEnd[0].length)
+      excerpt = excerpt.trim()
+
+      list.push({
+        file,
+        relativePath: `${routePrefix.slice(1)}/${year}/${month}/${day}/${slug}.md`,
+        title: String(data.title ?? slug),
+        date: dateStr,
+        year,
+        month,
+        day,
+        slug,
+        route,
+        url: `${baseUrl}${route}`,
+        categories,
+        tags,
+        comments,
+        layout: String(data.layout ?? 'post'),
+        excerpt,
+        excerptHtml: md.render(excerpt),
+        hasMore,
+        statement,
+        translate,
+        originaltitle: data.originaltitle ? String(data.originaltitle) : undefined,
+        originalurl: data.originalurl ? String(data.originalurl) : undefined,
+      })
+    }
+
+    // 按时间倒序
+    list.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+    posts = list
+  }
+
+  /* ------------------------- 派生数据 ------------------------- */
+
+  function getCategories(): W3cubTaxonomy[] {
+    const map = new Map<string, W3cubPost[]>()
+    for (const p of posts) {
+      for (const c of p.categories) {
+        if (!map.has(c)) map.set(c, [])
+        map.get(c)!.push(p)
+      }
+    }
+    return [...map.entries()]
+      .map(([name, ps]) => ({ name, slug: toUrl(name), count: ps.length, posts: ps }))
+      .sort((a, b) => a.name.localeCompare(b.name))
+  }
+
+  function getTags(): W3cubTaxonomy[] {
+    const map = new Map<string, W3cubPost[]>()
+    for (const p of posts) {
+      for (const t of p.tags) {
+        if (!map.has(t)) map.set(t, [])
+        map.get(t)!.push(p)
+      }
+    }
+    return [...map.entries()]
+      .map(([name, ps]) => ({ name, slug: toUrl(name), count: ps.length, posts: ps }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+  }
+
+  function getArchives(): W3cubArchiveGroup[] {
+    const groups = new Map<string, Map<string, W3cubPost[]>>()
+    for (const p of posts) {
+      if (!groups.has(p.year)) groups.set(p.year, new Map())
+      const ym = groups.get(p.year)!
+      if (!ym.has(p.month)) ym.set(p.month, [])
+      ym.get(p.month)!.push(p)
+    }
+    return [...groups.entries()]
+      .sort((a, b) => Number(b[0]) - Number(a[0]))
+      .map(([year, months]) => ({
+        year,
+        months: [...months.entries()]
+          .sort((a, b) => Number(b[0]) - Number(a[0]))
+          .map(([month, ps]) => ({ month, posts: ps })),
+      }))
+  }
+
+  function getPosts(page = 1): { items: W3cubPost[]; page: number; totalPages: number; total: number } {
+    const totalPages = Math.max(1, Math.ceil(posts.length / pageSize))
+    const p = Math.min(Math.max(1, page), totalPages)
+    return {
+      items: posts.slice((p - 1) * pageSize, p * pageSize),
+      page: p,
+      totalPages,
+      total: posts.length,
+    }
+  }
+
+  /* ------------------------- 自动生成 stub 页面 ------------------------- */
+  /*
+   * 对齐原 Jekyll 插件（tag_generator.rb / category_generator.rb / jekyll-paginate）：
+   *  - 每个标签/分类生成详情页 stub：docs/blog/tags/<slug>/index.md 挂载 <TaxonomyPage />
+   *  - 首页第 2..N 页生成分页 stub：docs/posts/<n>/index.md 挂载 <BlogIndex page="n" />
+   * 在 createW3cubBlog 时立即执行一次（赶在 VitePress 扫描页面之前），
+   * 之后在 configResolved 与数据源变更时重跑并清理失效 stub。
+   */
+
+  function writeStub(file: string, content: string) {
+    if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== content) {
+      fs.mkdirSync(path.dirname(file), { recursive: true })
+      fs.writeFileSync(file, content, 'utf8')
+    }
+  }
+
+  function syncPages() {
+    // 标签 / 分类详情页
+    const taxTypes = [
+      { kind: 'tag', dir: 'tags', list: getTags() },
+      { kind: 'category', dir: 'categories', list: getCategories() },
+    ]
+    const wanted = new Set<string>()
+    for (const { kind, dir, list } of taxTypes) {
+      const base = path.join(taxonomyPageDir, dir)
+      for (const t of list) {
+        wanted.add(`${kind}:${t.slug}`)
+        const file = path.join(base, t.slug, 'index.md')
+        const content =
+          '---\n' +
+          'layout: page\n' +
+          `title: ${JSON.stringify(`${kind === 'tag' ? 'Tag' : 'Category'}: ${t.name}`)}\n` +
+          '---\n\n' +
+          `<TaxonomyPage type="${kind}" slug="${t.slug}" />\n`
+        writeStub(file, content)
+      }
+    }
+    // 清理已删除标签/分类留下的 stub，避免 404
+    for (const kind of ['tag', 'category']) {
+      const base = path.join(taxonomyPageDir, kind === 'tag' ? 'tags' : 'categories')
+      if (!fs.existsSync(base)) continue
+      for (const entry of fs.readdirSync(base, { withFileTypes: true })) {
+        if (!entry.isDirectory()) continue
+        if (wanted.has(`${kind}:${entry.name}`)) continue
+        const genFile = path.join(base, entry.name, 'index.md')
+        if (fs.existsSync(genFile) && fs.readFileSync(genFile, 'utf8').includes('<TaxonomyPage')) {
+          fs.rmSync(path.join(base, entry.name), { recursive: true, force: true })
+        }
+      }
+    }
+
+    // 分页 stub（第 2..N 页）
+    const totalPages = Math.max(1, Math.ceil(posts.length / pageSize))
+    const pagWanted = new Set<string>()
+    for (let n = 2; n <= totalPages; n++) {
+      pagWanted.add(String(n))
+      const file = path.join(paginationPageDir, String(n), 'index.md')
+      const content =
+        '---\n' +
+        'layout: page\n' +
+        `title: ${JSON.stringify(`Posts - Page ${n}`)}\n` +
+        '---\n\n' +
+        `<BlogIndex :page="${n}" />\n`
+      writeStub(file, content)
+    }
+    // 清理超出页数的分页 stub（文章数减少时）
+    if (fs.existsSync(paginationPageDir)) {
+      for (const entry of fs.readdirSync(paginationPageDir, { withFileTypes: true })) {
+        if (!entry.isDirectory()) continue
+        if (pagWanted.has(entry.name)) continue
+        if (!/^\d+$/.test(entry.name)) continue
+        const genFile = path.join(paginationPageDir, entry.name, 'index.md')
+        if (fs.existsSync(genFile) && fs.readFileSync(genFile, 'utf8').includes('<BlogIndex')) {
+          fs.rmSync(path.join(paginationPageDir, entry.name), { recursive: true, force: true })
+        }
+      }
+    }
+  }
+
+  /* ------------------------- rewrites ------------------------- */
+
+  function rewrites(page: string): string | undefined {
+    const m = page.match(/^_posts\/(\d{4})-(\d{2})-(\d{2})-(.+)\.(?:md|markdown|mdown)$/)
+    if (m) {
+      return `blog/${m[1]}/${m[2]}/${m[3]}/${m[4]}/index.md`
+    }
+    return undefined
+  }
+
+  /* ------------------------- vite 插件 ------------------------- */
+
+  function vitePlugin(): Plugin {
+    return {
+      name: 'vitepress:w3cub-blog',
+      enforce: 'pre',
+
+      configResolved() {
+        scan()
+        syncPages()
+      },
+
+      configureServer(server) {
+        const reload = () => {
+          scan()
+          syncPages()
+          server.ws.send({ type: 'full-reload' })
+        }
+        const watchDir = postsDir
+        server.watcher.on('add', (f) => {
+          if (f.startsWith(watchDir)) reload()
+        })
+        server.watcher.on('unlink', (f) => {
+          if (f.startsWith(watchDir)) reload()
+        })
+        server.watcher.on('change', (f) => {
+          if (f.startsWith(watchDir)) reload()
+        })
+      },
+
+      resolveId(id) {
+        if (id.startsWith('virtual:w3cub:')) {
+          return VIRTUAL_PREFIX + id.slice('virtual:w3cub:'.length)
+        }
+        return undefined
+      },
+
+      load(id) {
+        if (!id.startsWith(VIRTUAL_PREFIX)) return undefined
+        const name = id.slice(VIRTUAL_PREFIX.length)
+        if (name === 'posts') return `export default ${JSON.stringify(posts)}`
+        if (name === 'site') return `export default ${JSON.stringify(site)}`
+        if (name === 'categories') return `export default ${JSON.stringify(getCategories())}`
+        if (name === 'tags') return `export default ${JSON.stringify(getTags())}`
+        if (name === 'archives') return `export default ${JSON.stringify(getArchives())}`
+        if (name.startsWith('page:')) {
+          const page = Number(name.slice('page:'.length)) || 1
+          return `export default ${JSON.stringify(getPosts(page))}`
+        }
+        return undefined
+      },
+    }
+  }
+
+  /* ------------------------- 构建收尾：atom / sitemap ------------------------- */
+
+  function xmlEscape(s: string): string {
+    return s
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+  }
+
+  function isoDate(d: string): string {
+    // date 形如 '2012-11-10 23:35:19 +0800'
+    const m = d.match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})\s*([+-]\d{4})?/)
+    if (m) {
+      const tz = m[7] ? `${m[7].slice(0, 3)}:${m[7].slice(3)}` : 'Z'
+      return `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}${tz}`
+    }
+    return `${d}T00:00:00+08:00`
+  }
+
+  /** 渲染一个 Atom feed（主站 / 每标签 / 每分类共用） */
+  function renderAtom(opts: {
+    title: string
+    selfUrl: string
+    items: W3cubPost[]
+    limit?: number
+    updated?: string
+  }) {
+    const entries = (opts.items.slice(0, opts.limit ?? feedCount) ?? []).map((p) => {
+      const body = p.excerptHtml
+        ? `<content type="html"><![CDATA[${xmlEscape(p.excerptHtml)}]]></content>`
+        : ''
+      return `  <entry>
+    <title type="html"><![CDATA[${xmlEscape(p.title)}]]></title>
+    <link href="${p.url}"/>
+    <updated>${isoDate(p.date)}</updated>
+    <id>${p.url}</id>${body ? '\n' + body : ''}
+  </entry>`
+    })
+    return `<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+
+  <title><![CDATA[${xmlEscape(opts.title)}]]></title>
+  <link href="${baseUrl}${opts.selfUrl}" rel="self"/>
+  <link href="${baseUrl}/"/>
+  <updated>${opts.updated ?? new Date().toISOString()}</updated>
+  <id>${baseUrl}/</id>
+  <author>
+    <name><![CDATA[${site.author}]]></name>
+  </author>
+  <generator uri="https://vitepress.dev/">VitePress + w3cub-blog plugin</generator>
+
+${entries.join('\n')}
+</feed>
+`
+  }
+
+  async function buildEnd(siteConfig: SiteConfig) {
+    const outDir = siteConfig.outDir
+    scan()
+
+    // 主站 atom.xml
+    const atomTitle = site.title || siteConfig.site.title
+    fs.writeFileSync(
+      path.join(outDir, 'atom.xml'),
+      renderAtom({ title: atomTitle, selfUrl: '/atom.xml', items: posts.slice(0, feedCount) }),
+      'utf8'
+    )
+
+    // 每标签 / 每分类 atom.xml（对齐旧站 tag_feed.xml / category_feed.xml，每类取前 10 篇）
+    const taxFeeds: { dir: string; list: W3cubTaxonomy[] }[] = [
+      { dir: 'tags', list: getTags() },
+      { dir: 'categories', list: getCategories() },
+    ]
+    for (const { dir, list } of taxFeeds) {
+      for (const t of list) {
+        const file = path.join(outDir, routePrefix.slice(1), dir, t.slug, 'atom.xml')
+        fs.mkdirSync(path.dirname(file), { recursive: true })
+        const title = `${t.name} - ${atomTitle}`
+        const selfUrl = `${routePrefix}/${dir}/${t.slug}/atom.xml`
+        fs.writeFileSync(
+          file,
+          renderAtom({ title, selfUrl, items: t.posts, limit: 10 }),
+          'utf8'
+        )
+      }
+    }
+
+    // sitemap.xml
+    const urls = [
+      `${baseUrl}/`,
+      ...posts.map((p) => `${baseUrl}${p.route}`),
+      ...getCategories().map((c) => `${baseUrl}${routePrefix}/categories/${c.slug}/`),
+      ...getTags().map((t) => `${baseUrl}${routePrefix}/tags/${t.slug}/`),
+    ]
+      .map(
+        (u) => `  <url>
+    <loc>${u}</loc>
+  </url>`
+      )
+      .join('\n')
+    const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>
+`
+    fs.writeFileSync(path.join(outDir, 'sitemap.xml'), sitemap, 'utf8')
+  }
+
+  // 首次扫描并生成 stub：此时 VitePress 尚未扫描页面，写入的 stub 会被识别为页面
+  scan()
+  syncPages()
+
+  return {
+    posts,
+    rewrites,
+    vitePlugin,
+    buildEnd,
+    syncPages,
+    // 供组件在客户端使用（通过虚拟模块）
+    _internal: { pageSize, getPosts, getCategories, getTags, getArchives },
+  }
+}
+
+export type W3cubBlogPlugin = ReturnType<typeof createW3cubBlog>

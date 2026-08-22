@@ -1,0 +1,39 @@
+{
+  "name": "w3cub-blog",
+  "version": "1.0.0",
+  "description": "w3cub Blog - Terry Cai's personal technical blog",
+  "type": "module",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "dev": "vitepress dev",
+    "build": "vitepress build",
+    "preview": "vitepress preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "macOS",
+    "development",
+    "blog",
+    "vitepress",
+    "vue"
+  ],
+  "author": "Terry Cai",
+  "license": "MIT",
+  "dependencies": {
+    "@lucide/vue": "^1.33.0",
+    "sass": "^1.103.1",
+    "vitepress": "^1.6.4"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^26.2.0",
+    "js-yaml": "^5.3.0",
+    "markdown-it": "^15.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^5.4.21"
+  }
+}
