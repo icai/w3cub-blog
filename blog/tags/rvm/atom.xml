@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+
+  <title><![CDATA[rvm - w3cub Blog]]></title>
+  <link href="http://blog.w3cub.com/blog/tags/rvm/atom.xml" rel="self"/>
+  <link href="http://blog.w3cub.com/"/>
+  <updated>2026-08-22T10:52:50.872Z</updated>
+  <id>http://blog.w3cub.com/</id>
+  <author>
+    <name><![CDATA[Terry Cai]]></name>
+  </author>
+  <generator uri="https://vitepress.dev/">VitePress + w3cub-blog plugin</generator>
+
+  <entry>
+    <title type="html"><![CDATA[rvm help]]></title>
+    <link href="http://blog.w3cub.com/blog/2015/06/28/rvm-help/"/>
+    <updated>2015-06-28T13:12:54+08:00</updated>
+    <id>http://blog.w3cub.com/blog/2015/06/28/rvm-help/</id>
+<content type="html"><![CDATA[&lt;p&gt;常用命令（Action）：&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;list        :: show currently installed rubies, interactive output.
+install     :: install one or many ruby versions
+use         :: setup current shell to use a specific ruby version
+&lt;/code&gt;&lt;/pre&gt;
+]]></content>
+  </entry>
+</feed>

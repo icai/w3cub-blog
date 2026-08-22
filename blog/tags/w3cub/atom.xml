@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+
+  <title><![CDATA[w3cub - w3cub Blog]]></title>
+  <link href="http://blog.w3cub.com/blog/tags/w3cub/atom.xml" rel="self"/>
+  <link href="http://blog.w3cub.com/"/>
+  <updated>2026-08-22T10:52:50.873Z</updated>
+  <id>http://blog.w3cub.com/</id>
+  <author>
+    <name><![CDATA[Terry Cai]]></name>
+  </author>
+  <generator uri="https://vitepress.dev/">VitePress + w3cub-blog plugin</generator>
+
+  <entry>
+    <title type="html"><![CDATA[docs w3cub is on]]></title>
+    <link href="http://blog.w3cub.com/blog/2015/12/08/docs-w3cub-release/"/>
+    <updated>2015-12-08T22:23:26+08:00</updated>
+    <id>http://blog.w3cub.com/blog/2015/12/08/docs-w3cub-release/</id>
+<content type="html"><![CDATA[&lt;h2&gt;Preface&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;http://docs.w3cub.com/&quot;&gt;docs.w3cub&lt;/a&gt; project is based on &lt;a href=&quot;https://github.com/Thibaut/devdocs&quot;&gt;open source&lt;/a&gt;&lt;iframe class=&quot;github-btn&quot; src=&quot;https://ghbtns.com/github-btn.html?user=Thibaut&amp;amp;repo=devdocs&amp;amp;type=star&amp;amp;count=true&quot; allowtransparency=&quot;true&quot; frameborder=&quot;0&quot; scrolling=&quot;0&quot; width=&quot;100&quot; height=&quot;20&quot;&gt;&lt;/iframe&gt;. we use jekyll system to rewrite and hosted on Github Pages. This project continued for several months and written in my spare time.&lt;/p&gt;
+&lt;p&gt;As you know, all pages are static. we think that this would be more fast than using backend router. The most important thing is that Github Pages is free. we also thought about using frondend history router to rewrite this project, but Github Pages don't support the nginx rule. However we have permission to use 404 page, but useing the 404 page as the frontend router is very crazy idea. So at last we use the jekyll system to generate the static pages.&lt;/p&gt;
+]]></content>
+  </entry>
+</feed>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+
+  <title><![CDATA[python - w3cub Blog]]></title>
+  <link href="http://blog.w3cub.com/blog/categories/python/atom.xml" rel="self"/>
+  <link href="http://blog.w3cub.com/"/>
+  <updated>2026-08-22T10:52:50.874Z</updated>
+  <id>http://blog.w3cub.com/</id>
+  <author>
+    <name><![CDATA[Terry Cai]]></name>
+  </author>
+  <generator uri="https://vitepress.dev/">VitePress + w3cub-blog plugin</generator>
+
+  <entry>
+    <title type="html"><![CDATA[python银行数据渲染css sprite]]></title>
+    <link href="http://blog.w3cub.com/blog/2013/08/19/python-generate-banks-data-css-sprite/"/>
+    <updated>2013-08-19T13:44:09+08:00</updated>
+    <id>http://blog.w3cub.com/blog/2013/08/19/python-generate-banks-data-css-sprite/</id>
+<content type="html"><![CDATA[&lt;p&gt;前端处理重复列表类型数据都是十分繁琐的，让我们一劳永日吧。&lt;/p&gt;
+&lt;p&gt;银行类表，航空公司列表,……&lt;/p&gt;
+]]></content>
+  </entry>
+  <entry>
+    <title type="html"><![CDATA[python shell 重命名银行数据]]></title>
+    <link href="http://blog.w3cub.com/blog/2013/08/12/python-shell-rename-bankk-data/"/>
+    <updated>2013-08-12T13:39:59+08:00</updated>
+    <id>http://blog.w3cub.com/blog/2013/08/12/python-shell-rename-bankk-data/</id>
+<content type="html"><![CDATA[&lt;pre&gt;&lt;code class=&quot;language-py&quot;&gt;import os
+ 
+_reName = &amp;quot;ABC,BJBANK,BOC,BSB,CCB,CEB,CITIC,CMB,CMBC,COMM,DBSCN,GDB,HANABANK,HSBC,HXBANK,HZCB,ICBC,JSBANK,KLB,PSBC,SCB,SDB,SJBANK,SPABANK,BHB,SHBANK,WHCCB,BOCD,HBRCU,HDBANK,HSBK,XTB,ZJKCCB,CZCCB,JINCHB,JSB,JZBANK,YQCCB,H3CB,ORBANK,WHBANK,BOCY,BODD,BOJZ,BOYK,FSCB,FXCB,JLRCU,DAQINGB,NBBANK,NJCB,WZCB,BOSZ,CSRCB,CZRCB,EGBANK,GCB,HSBANK,JRCB,KSRB,LSBANK,TCRCB,WJRCB,WRCB,ZRCBANK,FJHXBC,JHBANK,JXBANK,NBYZ,NDHB,SXCB,ZJNX,ARCU,BOD,JJBANK,GZB,JXRCU,NCB,SRBANK,BANKWF,DYCCB,DZBANK,JNBANK,LSBC,QDCCB,QLBANK,RZB,SDRCU,TACCB,AYCB,BOP,BOZK,BZMD,CBKF,HNRCU,NYCB,SCBBANK,SCCB,XCYH,XXBANK,XYBANK,ZZBANK,HBC,HKB,HURCB,WHRCB,HNRCC,DRCBCL,GDRCC,GLBANK,GRCB,NHB,SDEB,SRCB,XLBANK,BGB,GXRCU,LZCCB,CCQTGB,CDCB,CQBANK,CRCBANK,CDRCB,CGNB,DYCB,GYCB,LSCCB,PZHCCB,SCRCU,YBCCB,ZGCCB,GZRCU,ZYCBANK,YNRCC,YXCCB,CABANK,SXRCCU,XABANK,GSRCU,LZYH,NXRCU,SZSBK&amp;quot;.split(',')
+path = 'F:\\PSD2.0\\bankalipay\\sprite\\images\\'
+for file in os.listdir(path):
+    if os.path.isfile(os.path.join(path,file))==True:
+        _baseName = os.path.basename(file)
+        _id = int(_baseName[9:_baseName.index('.')])
+        _newName = _reName[_id - 1 ] + '.png'
+        os.rename(os.path.join(path,file),os.path.join(path,_newName))
+&lt;/code&gt;&lt;/pre&gt;
+]]></content>
+  </entry>
+  <entry>
+    <title type="html"><![CDATA[python概念转换dictionary、tuple、和 list]]></title>
+    <link href="http://blog.w3cub.com/blog/2012/06/16/python-starter-for-jser/"/>
+    <updated>2012-06-16T13:29:31+08:00</updated>
+    <id>http://blog.w3cub.com/blog/2012/06/16/python-starter-for-jser/</id>
+<content type="html"><![CDATA[&lt;p&gt;1.**Dictionar **--&amp;gt;Object json&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-py&quot;&gt;d = {&amp;quot;server&amp;quot;:&amp;quot;mpilgrim&amp;quot;, &amp;quot;database&amp;quot;:&amp;quot;master&amp;quot;}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Dictionary 的 key 是大小写敏感的.&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-py&quot;&gt;d[&amp;quot;server&amp;quot;]
+
+del d[&amp;quot;server&amp;quot;] #删除单个
+
+d.clear()  #清空
+&lt;/code&gt;&lt;/pre&gt;
+]]></content>
+  </entry>
+</feed>

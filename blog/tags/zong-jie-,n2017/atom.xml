@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+
+  <title><![CDATA[总结，n2017 - w3cub Blog]]></title>
+  <link href="http://blog.w3cub.com/blog/tags/zong-jie-,n2017/atom.xml" rel="self"/>
+  <link href="http://blog.w3cub.com/"/>
+  <updated>2026-08-22T10:52:50.873Z</updated>
+  <id>http://blog.w3cub.com/</id>
+  <author>
+    <name><![CDATA[Terry Cai]]></name>
+  </author>
+  <generator uri="https://vitepress.dev/">VitePress + w3cub-blog plugin</generator>
+
+  <entry>
+    <title type="html"><![CDATA[你好2017]]></title>
+    <link href="http://blog.w3cub.com/blog/2017/01/02/hello-2017/"/>
+    <updated>2017-01-02T16:27:08+08:00</updated>
+    <id>http://blog.w3cub.com/blog/2017/01/02/hello-2017/</id>
+<content type="html"><![CDATA[&lt;p&gt;2017年，起床的第一天，朋友圈里面的都是困难群众。谢谢主席关心的调侃。&lt;/p&gt;
+&lt;p&gt;2016的计划完成了多少，小目标还是有的，天马行空的就别谈了。该写的写了，头脑发热能折腾到2,3点。&lt;/p&gt;
+]]></content>
+  </entry>
+</feed>

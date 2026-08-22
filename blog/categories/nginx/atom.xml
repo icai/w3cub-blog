@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+
+  <title><![CDATA[nginx - w3cub Blog]]></title>
+  <link href="http://blog.w3cub.com/blog/categories/nginx/atom.xml" rel="self"/>
+  <link href="http://blog.w3cub.com/"/>
+  <updated>2026-08-22T10:52:50.874Z</updated>
+  <id>http://blog.w3cub.com/</id>
+  <author>
+    <name><![CDATA[Terry Cai]]></name>
+  </author>
+  <generator uri="https://vitepress.dev/">VitePress + w3cub-blog plugin</generator>
+
+  <entry>
+    <title type="html"><![CDATA[Complete NGINX Cookbook notes]]></title>
+    <link href="http://blog.w3cub.com/blog/2018/09/19/complete-nginx-cookbook-notes/"/>
+    <updated>2018-09-19T12:51:43+08:00</updated>
+    <id>http://blog.w3cub.com/blog/2018/09/19/complete-nginx-cookbook-notes/</id>
+<content type="html"><![CDATA[&lt;p&gt;Complete NGINX Cookbook 首先这本说是可以免费下载的。&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://www.nginx.com/resources/library/complete-nginx-cookbook/&quot;&gt;https://www.nginx.com/resources/library/complete-nginx-cookbook/&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;正题&lt;/p&gt;
+&lt;p&gt;我们都清楚 O’Reilly Cookbook 类型的书籍的风格，主要行文风格都是提出问题，给出答案并解决问题。&lt;/p&gt;
+&lt;p&gt;这本说主要分为三部分讲解：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Part I: Load Balancing and HTTP Caching（负载平衡和HTTP缓存）&lt;/li&gt;
+&lt;li&gt;Part II: Security and Access （安全和访问）&lt;/li&gt;
+&lt;li&gt;Part III: Deployment and Operations （部署和运营）&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;最常用到的当然是第一章，负载均衡；十一章，访问控制，如何设置跨域；十三章，https配置等。&lt;br&gt;
+相对于开发者而言，我们更多的只需要了解第一部分。第三部分对于开发者没有什么必要，所以就没有记录，有需要的可以自行阅读。&lt;/p&gt;
+]]></content>
+  </entry>
+</feed>
