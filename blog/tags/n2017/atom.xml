@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
 
-  <title><![CDATA[总结，n2017 - w3cub Blog]]></title>
-  <link href="http://blog.w3cub.com/blog/tags/zong-jie-,n2017/atom.xml" rel="self"/>
+  <title><![CDATA[n2017 - w3cub Blog]]></title>
+  <link href="http://blog.w3cub.com/blog/tags/n2017/atom.xml" rel="self"/>
   <link href="http://blog.w3cub.com/"/>
-  <updated>2026-08-22T12:03:29.859Z</updated>
+  <updated>2026-08-22T14:21:38.568Z</updated>
   <id>http://blog.w3cub.com/</id>
   <author>
     <name><![CDATA[Terry Cai]]></name>
