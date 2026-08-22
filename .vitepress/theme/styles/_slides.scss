@@ -373,12 +373,26 @@ body.blog #content.inner {
     }
   }
 
-  // 全屏态
+  // 全屏态：舞台占满屏幕，同时放大内容字号/宽度，避免内容仍压缩在中间一小块
   .deck-stage:fullscreen {
+    height: 100vh;
+    min-height: 0;
+    max-width: 100%;
     cursor: pointer;
 
     .deck-slide {
-      padding: 6vh 8vw;
+      padding: 5vh 6vw;
+
+      .deck-slide-inner {
+        max-width: 1280px;
+        // 放大基准字号：标题/正文等 em 相对字号随此整体放大
+        font-size: 1.9rem;
+      }
+    }
+
+    // 全屏时 Mermaid 图更高，充分利用屏幕高度
+    .mermaid svg {
+      max-height: 70vh;
     }
   }
 
