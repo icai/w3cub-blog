@@ -5,11 +5,18 @@ import { createSlides } from '../plugins/slides'
 import { markdownTocPlugin } from '../plugins/markdown-toc'
 
 // 初始化博客插件：扫描 docs/_posts，生成 /blog/YYYY/MM/DD/slug/ 路由与数据
+// 标签/分类详情页（/blog/tags|categories/<slug>/）与分页（/posts/<n>/）为有规律的数据驱动页面，
+// 使用 VitePress Dynamic Routes（docs/blog/tags|categories/[slug].md+[slug].paths.ts、
+// docs/posts/[n].md+[n].paths.ts）在运行时动态枚举，每个页面均为虚拟页面，无物理源文件
+// （模板文件已 .gitignore，不入仓库；如不希望产出这类页面，可设
+//  generateTaxonomyPages / generatePaginationPages 为 false，模板将被删除）。
 const blog = createW3cubBlog({
   postsDir: 'docs/_posts',
   baseUrl: 'http://blog.w3cub.com',
   pageSize: 10,
   feedCount: 20,
+  generateTaxonomyPages: true,
+  generatePaginationPages: true,
 })
 
 // 初始化 HTML 页面数据源插件：扫描 docs/_tools 的 HTML 数据源，
@@ -56,6 +63,15 @@ export default defineConfig({
 
   // 构建结束生成 atom.xml / sitemap.xml
   buildEnd: blog.buildEnd,
+
+  // 动态路由页面（标签/分类详情页、分页、幻灯片、工具页）由模板生成，
+  // frontmatter 只有通用标题；这里合并三个插件的 transformPageData，
+  // 按 page.params 补全每页真实标题（如 "Tag: keka"、"Posts - Page 2"、演讲/工具标题）
+  transformPageData: async (pageData, ctx) => {
+    await blog.transformPageData(pageData, ctx)
+    await htmlPages.transformPageData(pageData, ctx)
+    await slides.transformPageData(pageData, ctx)
+  },
 
   // 静态 HTML 直接给 body 加 greyshade 主题类，避免 JS 挂载前首屏无样式（FOUC）
   transformHtml(code) {

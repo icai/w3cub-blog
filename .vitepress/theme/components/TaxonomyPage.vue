@@ -1,14 +1,23 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useData } from 'vitepress'
 import { CalendarDays, FolderOpen, MessageSquare, Tags } from '@lucide/vue'
 import tags from 'virtual:w3cub:tags'
 import categories from 'virtual:w3cub:categories'
 import type { W3cubPost, W3cubTaxonomy } from '../../../plugins/w3cub-blog'
 
-const props = defineProps<{ type: 'tag' | 'category'; slug: string }>()
+// 标签/分类详情页由博客插件动态路由模板（docs/blog/tags|categories/[slug].md）生成，
+// type 与 slug 均来自 VitePress Dynamic Routes 注入的 page.params
+const { page } = useData()
+const type = computed<'tag' | 'category'>(() =>
+  page.value.params?.type === 'category' ? 'category' : 'tag',
+)
+const slug = computed<string>(() => (page.value.params?.slug as string) ?? '')
 
-const list = computed<W3cubTaxonomy[]>(() => (props.type === 'tag' ? tags : categories))
-const tax = computed<W3cubTaxonomy | undefined>(() => list.value.find((t) => t.slug === props.slug))
+const list = computed<W3cubTaxonomy[]>(() => (type.value === 'tag' ? tags : categories))
+const tax = computed<W3cubTaxonomy | undefined>(() =>
+  list.value.find((t) => t.slug === slug.value),
+)
 
 // 按年份分组（posts 已按日期倒序）
 const years = computed<[string, W3cubPost[]][]>(() => {

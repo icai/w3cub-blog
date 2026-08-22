@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useData } from 'vitepress'
 import { Calendar, FolderOpen, MessageSquare, ArrowLeft, ArrowRight, ArrowRight as ArrowRightSm } from '@lucide/vue'
 import posts from 'virtual:w3cub:posts'
 import categoriesData from 'virtual:w3cub:categories'
@@ -12,14 +13,23 @@ function slugOf(name: string): string {
 }
 
 const props = withDefaults(defineProps<{ page?: number }>(), { page: 1 })
+const { page: routePage } = useData()
+// 分页页（第 2..N 页）由博客插件动态路由模板（docs/posts/[n].md）生成，页码来自 page.params.n
+const pageNum = computed(() => Number(routePage.value.params?.n) || props.page)
 const pageSize = 10
 
 const total = posts.length
 const totalPages = Math.max(1, Math.ceil(total / pageSize))
-const items = computed(() => posts.slice((props.page - 1) * pageSize, props.page * pageSize))
+const items = computed(() =>
+  posts.slice((pageNum.value - 1) * pageSize, pageNum.value * pageSize),
+)
 
-const prevHref = computed(() => (props.page > 1 ? props.page === 2 ? '/' : `/posts/${props.page - 1}/` : null))
-const nextHref = computed(() => (props.page < totalPages ? `/posts/${props.page + 1}/` : null))
+const prevHref = computed(() =>
+  pageNum.value > 1 ? pageNum.value === 2 ? '/' : `/posts/${pageNum.value - 1}/` : null,
+)
+const nextHref = computed(() =>
+  pageNum.value < totalPages ? `/posts/${pageNum.value + 1}/` : null,
+)
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 

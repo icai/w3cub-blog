@@ -7,6 +7,7 @@ import BlogArchives from './components/BlogArchives.vue'
 import BlogCategories from './components/BlogCategories.vue'
 import BlogTags from './components/BlogTags.vue'
 import TaxonomyPage from './components/TaxonomyPage.vue'
+import ToolPage from './components/ToolPage.vue'
 import ToolsPage from './components/ToolsPage.vue'
 import SlidesPage from './components/SlidesPage.vue'
 import SlidesDeck from './components/SlidesDeck.vue'
@@ -32,6 +33,7 @@ export default {
     app.component('BlogCategories', BlogCategories)
     app.component('BlogTags', BlogTags)
     app.component('TaxonomyPage', TaxonomyPage)
+    app.component('ToolPage', ToolPage)
     app.component('ToolsPage', ToolsPage)
     app.component('SlidesPage', SlidesPage)
     app.component('SlidesDeck', SlidesDeck)

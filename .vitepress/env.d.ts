@@ -40,6 +40,8 @@ declare module 'virtual:w3cub:page:*' {
 declare module 'virtual:w3cub:html-pages' {
   import type { HtmlPageData } from '../plugins/html-pages'
   const pages: HtmlPageData[]
+  /** 使用专用组件的工具：页面名 -> 组件标签，如 { keycode: 'KeyCodeTool' } */
+  export const componentTools: Record<string, string>
   export default pages
 }
 

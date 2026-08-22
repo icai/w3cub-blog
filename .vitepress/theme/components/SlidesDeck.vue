@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useData } from 'vitepress'
 import {
   ArrowLeft,
   ChevronLeft,
@@ -11,9 +12,11 @@ import {
 } from '@lucide/vue'
 import slides from 'virtual:w3cub:slides'
 
-const props = defineProps<{ deck: string }>()
+// 演讲名来自动态路由参数 page.params.name（docs/slides/[name].md 模板）
+const { page } = useData()
+const deck = computed<string | undefined>(() => page.value.params?.name as string | undefined)
 
-const slide = computed(() => slides.find((s) => s.name === props.deck))
+const slide = computed(() => slides.find((s) => s.name === deck.value))
 const htmls = computed(() => slide.value?.slidesHtml ?? [])
 const total = computed(() => htmls.value.length)
 
