@@ -57,6 +57,41 @@ const buttons = computed<ShareItem[]>(() => {
       href: `https://twitter.com/intent/tweet?url=${shareUrl.value}&text=${shareTitle.value}`,
     })
   }
+  if (s.reddit) {
+    items.push({
+      key: 'reddit',
+      label: 'Reddit',
+      href: `https://www.reddit.com/submit?url=${shareUrl.value}&title=${shareTitle.value}`,
+    })
+  }
+  if (s.linkedin) {
+    items.push({
+      key: 'linkedin',
+      label: 'LinkedIn',
+      href: `https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl.value}`,
+    })
+  }
+  if (s.telegram) {
+    items.push({
+      key: 'telegram',
+      label: 'Telegram',
+      href: `https://t.me/share/url?url=${shareUrl.value}&text=${shareTitle.value}`,
+    })
+  }
+  if (s.pinterest) {
+    items.push({
+      key: 'pinterest',
+      label: 'Pinterest',
+      href: `https://pinterest.com/pin/create/button/?url=${shareUrl.value}&description=${shareTitle.value}`,
+    })
+  }
+  if (s.email) {
+    items.push({
+      key: 'email',
+      label: 'Email',
+      href: `mailto:?subject=${shareTitle.value}&body=${shareUrl.value}`,
+    })
+  }
   return items
 })
 
