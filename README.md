@@ -93,7 +93,7 @@ originalurl: "https://..." # 翻译文章原文链接（配合 translate）
 
 ### 工具页
 
-`/tools/` 下的工具页由 `html-pages` 插件读取外部 HTML 数据源（可用 `W3CUB_TOOLS_DIR` 环境变量覆盖目录），保留原站内联样式与脚本。
+`/tools/` 下的工具页数据源是 `docs/_tools/` 下的 HTML 文件（旧站 Jekyll frontmatter 格式，可从 `W3CUB_TOOLS_DIR` 环境变量覆盖目录）。`html-pages` 插件解析这些 HTML，保留原站内联样式与脚本，并在构建时**自动生成** `docs/tools/<name>/index.md` 页面 stub（含 jQuery 手册子页 `docs/tools/jquery/<name>/`），数据源增删改后无需手动维护 md 文件夹；删除数据源时对应 stub 会自动清理。个别工具通过 `componentTools` 配置改用专用 Vue 组件渲染（如 `keycode` → `KeyCodeTool`）。
 
 ## 站点配置
 

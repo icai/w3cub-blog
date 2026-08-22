@@ -12,12 +12,16 @@ const blog = createW3cubBlog({
   feedCount: 20,
 })
 
-// 初始化 HTML 页面数据源插件：扫描外部旧站数据源（_tools），暴露 virtual:w3cub:html-pages
+// 初始化 HTML 页面数据源插件：扫描 docs/_tools 的 HTML 数据源，
+// 暴露 virtual:w3cub:html-pages，并自动生成 docs/tools/<name>/index.md 页面 stub
+// （componentTools 命中的工具改用专用 Vue 组件渲染，如 keycode -> KeyCodeTool）
 // 可用环境变量 W3CUB_TOOLS_DIR 覆盖数据源目录
 const htmlPages = createHtmlPages({
-  sourceDir:
-    process.env.W3CUB_TOOLS_DIR ?? '/Users/terry/icai.github.io/source/_tools',
+  sourceDir: process.env.W3CUB_TOOLS_DIR ?? 'docs/_tools',
   routePrefix: '/tools',
+  componentTools: {
+    keycode: 'KeyCodeTool',
+  },
 })
 
 // 初始化幻灯片数据源插件：扫描 docs/_slides 的 Markdown（已从旧站迁移入项目），
