@@ -1,4 +1,4 @@
-# w3cub Blog
+# W3cub Blog
 
 Terry Cai 的个人技术博客（VitePress 重构版）。从旧 Jekyll/Octopress 站迁移而来，保留了原 URL 结构与 greyshade 主题风格，并针对现代前端做了渐进式增强。
 

@@ -56,17 +56,18 @@ body.blog .sidebar {
 
       a {
         display: block;
-        padding: 7px 12px;
+        padding: 7px 0px;
         border-radius: $radius-sm;
         color: $sidebar-link;
         font-size: 15px;
         border-left: 3px solid transparent;
         transition: background-color 0.15s ease, color 0.15s ease;
+        // margin-left: -10px; // 修复左侧边距问题
 
         &:hover {
-          background-color: rgba(255, 255, 255, 0.08);
-          color: $sidebar-link-hover;
-          border-left-color: $sidebar-accent;
+          // background-color: rgba(255, 255, 255, 0.08);
+          color: $sidebar-accent;
+          // border-left-color: $sidebar-accent;
         }
       }
     }

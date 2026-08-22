@@ -1,7 +1,7 @@
 {
   "name": "w3cub-blog",
   "version": "1.0.0",
-  "description": "w3cub Blog - Terry Cai's personal technical blog",
+  "description": "W3cub Blog - Terry Cai's personal technical blog",
   "type": "module",
   "packageManager": "pnpm@10.26.0",
   "main": "index.js",
