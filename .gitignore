@@ -5,15 +5,10 @@ dist/
 .temp
 design
 
-# 插件自动生成的 Dynamic Routes 模板（不入仓库，构建/开发时由插件重新生成）
-# 注意：方括号在 gitignore 中需转义（\[slug\]），否则会被当作 glob 字符类
-# docs/blog/tags/\[slug\].md
-# docs/blog/tags/\[slug\].paths.ts
-# docs/blog/categories/\[slug\].md
-# docs/blog/categories/\[slug\].paths.ts
-# docs/posts/\[n\].md
-# docs/posts/\[n\].paths.ts
-# docs/slides/\[name\].md
-# docs/slides/\[name\].paths.ts
-# docs/tools/\[slug\].md
-# docs/tools/\[slug\].paths.ts
+# 插件自动生成的 Dynamic Routes 模板目录（不入仓库，构建/开发时由插件重新生成）
+# 模板位于 [slug]/index.md、[n]/index.md 等目录内；方括号需转义（\[slug\]），否则会被当作 glob 字符类
+docs/blog/tags/\[slug\]/
+docs/blog/categories/\[slug\]/
+docs/posts/\[n\]/
+docs/slides/\[name\]/
+docs/tools/\[slug\]/

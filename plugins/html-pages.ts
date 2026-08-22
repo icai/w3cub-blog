@@ -23,11 +23,14 @@
  *  - 解析 Jekyll frontmatter（js-yaml），暴露 frontmatter / title / icon / category / keywords
  *  - 处理 Liquid 变量（{{ root_url }} -> ''），提取正文 / 内联样式 / 内联脚本 / 外部脚本
  *  - 通过虚拟模块暴露数据：virtual:w3cub:html-pages
- *  - 为每个数据源生成 Dynamic Routes 模板：docs/tools/[slug].md + [slug].paths.ts
- *    （每个 /tools/<name>/ 均为虚拟页面，无每页物理 stub；模板已 .gitignore，
+ *  - 为每个数据源生成 Dynamic Routes 模板：docs/tools/[slug]/index.md + index.paths.ts
+ *    （每个工具页均为虚拟页面，无每页物理 stub；模板已 .gitignore，
  *    按 params.slug 分发到 <HtmlPage name="..."> 或 componentTools 指定的专用组件），
  *    并清理已删除 / 未发布的旧式 stub；模板在 createHtmlPages 时即生成，
  *    赶在 VitePress 扫描页面之前（与 slides 插件一致，无需手动维护 md 文件夹）
+ *  - 页面 URL 由可配置的 permalink 决定（Jekyll 风格，默认 /tools/:path/），
+ *    通过 rewrites 将 staging 模板路径映射到 permalink 目标；目录式（尾斜杠）与
+ *    文件式（.html）URL 均由 permalink 结尾控制
  *  - 开发模式监听数据源目录变更并触发整页刷新
  */
 import fs from 'node:fs'
@@ -35,6 +38,7 @@ import path from 'node:path'
 import { load as yamlLoad } from 'js-yaml'
 import type { Plugin } from 'vite'
 import type { PageData, SiteConfig } from 'vitepress'
+import { extractStagingParam, permalinkToMdPath, permalinkUrl, type PermalinkVars } from './permalink'
 
 /* ------------------------------------------------------------------ */
 /* 类型定义                                                             */
@@ -90,6 +94,13 @@ export interface HtmlPagesOptions {
   baseUrl?: string
   /** 生成的工具页面 stub 目录（相对项目根），默认 docs/tools */
   pageDir?: string
+  /**
+   * 工具页 URL 的 Jekyll 风格 permalink 模板，默认 /tools/:path/。
+   * 支持占位符：:path/:name/:title/:slug/:category。
+   * 以 / 结尾 -> 目录式 URL（/tools/keycode/）；以 .html 结尾 -> 文件式 URL（/tools/keycode.html）；
+   * 无尾斜杠亦无扩展名 -> 视为文件式，URL 补 .html。
+   */
+  permalink?: string
   /**
    * 使用专用 Vue 组件的工具：页面名 -> 组件标签，如 { keycode: 'KeyCodeTool' }。
    * 命中时生成的 stub 挂载该组件而非 <HtmlPage>。
@@ -150,8 +161,21 @@ function str(v: unknown): string {
   return v == null ? '' : String(v)
 }
 
+/** 工具页 permalink 占位符变量（:path 为含子目录的相对路径，:title 为文件名） */
+function toolPermalinkVars(name: string, frontmatter: ToolFrontmatter): PermalinkVars {
+  const p = name.replace(/\\/g, '/')
+  const base = p.split('/').pop() ?? p
+  return {
+    path: p,
+    name: p,
+    title: base,
+    slug: p,
+    category: str(frontmatter.category).toLowerCase().replace(/\s+/g, '-'),
+  }
+}
+
 /** 解析单个数据源文件，返回页面数据（frontmatter 缺失或正文为空则返回 null） */
-function parseSource(full: string, name: string, routePrefix: string, baseUrl: string): HtmlPageData | null {
+function parseSource(full: string, name: string, permalink: string, baseUrl: string): HtmlPageData | null {
   let raw: string
   try {
     raw = fs.readFileSync(full, 'utf8')
@@ -186,7 +210,7 @@ function parseSource(full: string, name: string, routePrefix: string, baseUrl: s
 
   return {
     name,
-    route: `${routePrefix}/${name.replace(/\\/g, '/')}/`,
+    route: permalinkUrl(permalink, toolPermalinkVars(name, frontmatter)),
     source: full,
     frontmatter,
     title: str(frontmatter.title),
@@ -204,9 +228,14 @@ function parseSource(full: string, name: string, routePrefix: string, baseUrl: s
 export function createHtmlPages(options: HtmlPagesOptions = {}) {
   const sourceDir = path.resolve(process.cwd(), options.sourceDir ?? 'docs/_tools')
   const routePrefix = (options.routePrefix ?? '/tools').replace(/\/+$/, '')
+  const permalink = options.permalink ?? `${routePrefix}/:path/`
   const baseUrl = options.baseUrl ?? ''
   const pageDir = path.resolve(process.cwd(), options.pageDir ?? 'docs/tools')
   const componentTools = options.componentTools ?? {}
+  // staging 模板目录相对 VitePress srcDir（本项目为 docs）的路径，如 tools，用于 rewrites 反解参数
+  const srcDir = path.resolve(process.cwd(), 'docs')
+  const stagingDir =
+    path.relative(srcDir, pageDir).split(path.sep).join('/') || path.basename(pageDir)
 
   let pages: HtmlPageData[] = []
 
@@ -227,7 +256,7 @@ export function createHtmlPages(options: HtmlPagesOptions = {}) {
         } else if (/\.html$/i.test(entry.name)) {
           // 页面名：相对数据源目录的文件路径（不含扩展名）
           const name = relPath.replace(/\.html$/i, '')
-          const page = parseSource(full, name, routePrefix, baseUrl)
+          const page = parseSource(full, name, permalink, baseUrl)
           if (page) result.push(page)
         }
       }
@@ -243,6 +272,10 @@ export function createHtmlPages(options: HtmlPagesOptions = {}) {
     }
   }
 
+  function removeFileIfExists(file: string) {
+    if (fs.existsSync(file)) fs.rmSync(file, { force: true })
+  }
+
   function pathsModule(entries: Record<string, string>[]): string {
     const lines = entries.map((e) => `    { params: ${JSON.stringify(e)} },`).join('\n')
     return (
@@ -252,9 +285,11 @@ export function createHtmlPages(options: HtmlPagesOptions = {}) {
   }
 
   /**
-   * 为每个数据源生成 Dynamic Routes 模板（docs/tools/[slug].md + [slug].paths.ts），
+   * 为每个数据源生成 Dynamic Routes 模板（docs/tools/[slug]/index.md + index.paths.ts），
    * 每个 /tools/<name>/ 均为虚拟页面，由 VitePress 在运行时按 paths 数据动态枚举
-   * （含 jQuery 手册子页，如 slug="jquery/addBack" -> /tools/jquery/addBack/），
+   * （含 jQuery 手册子页，如 slug="jquery/addBack" -> /tools/jquery/addBack/）。
+   * 模板放在 [slug]/index.md 下，resolvedPath 形如 tools/keycode/index.md，
+   * 从而保持旧站风格的尾斜杠干净 URL（/tools/keycode/ -> keycode/index.html）。
    * 无每页物理源文件（模板已 .gitignore 不入仓库，模板本身不含页面数据）。
    * 同时递归清理旧式 stub（docs/tools/<name>/index.md，仅带生成标记者；
    * 无标记的手工 stub 如 easing 予以保留）。在 createHtmlPages 时立即执行一次，
@@ -266,18 +301,24 @@ export function createHtmlPages(options: HtmlPagesOptions = {}) {
 
     // 注意：frontmatter（--- 开头）必须在文件首行，生成标记注释须放在 frontmatter 之后
     writeFileIfChanged(
-      path.join(pageDir, '[slug].md'),
+      path.join(pageDir, '[slug]', 'index.md'),
       `---\nlayout: tool\ntitle: Tools\n---\n\n${GEN_MARKER}\n<ToolPage />\n`,
     )
     writeFileIfChanged(
-      path.join(pageDir, '[slug].paths.ts'),
+      path.join(pageDir, '[slug]', 'index.paths.ts'),
       pathsModule(pages.map((p) => ({ slug: p.name }))),
     )
 
-    // 递归清理旧式 stub：仅删除带生成标记的目录（如 easing 等无标记手工 stub 予以保留）
+    // 清理旧式平铺模板（docs/tools/[slug].md + [slug].paths.ts），统一改为 [slug]/index.md 目录式
+    removeFileIfExists(path.join(pageDir, '[slug].md'))
+    removeFileIfExists(path.join(pageDir, '[slug].paths.ts'))
+
+    // 递归清理旧式 stub：仅删除带生成标记的目录（跳过动态模板目录 [slug]，
+    // 无标记的手工 stub 如 easing 予以保留）
     const cleanupDir = (dir: string) => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
         if (!entry.isDirectory()) continue
+        if (entry.name.startsWith('[')) continue
         const full = path.join(dir, entry.name)
         cleanupDir(full)
         const genFile = path.join(full, 'index.md')
@@ -299,6 +340,17 @@ export function createHtmlPages(options: HtmlPagesOptions = {}) {
     if (!p || typeof p.slug !== 'string') return
     const page = pages.find((x) => x.name === p.slug)
     if (page) pageData.title = page.title
+  }
+
+  // 工具页 URL 由 permalink 决定；staging 模板（docs/tools/[slug]/index.md）仅负责枚举页面，
+  // 这里把 staging 的 resolvedPath（tools/<name>/index.md）重写为 permalink 目标（如 tools/<name>.md）。
+  // 默认 permalink（/tools/:path/）与 staging 一致，重写为空操作。
+  function rewrites(page: string): string | undefined {
+    const param = extractStagingParam(page, stagingDir)
+    if (param == null) return undefined
+    const item = pages.find((x) => x.name === param)
+    if (!item) return undefined
+    return permalinkToMdPath(item.route)
   }
 
   // 首次同步：此时 VitePress 尚未扫描页面，写入的 stub 会被识别为页面
@@ -355,6 +407,7 @@ export function createHtmlPages(options: HtmlPagesOptions = {}) {
     pages,
     vitePlugin,
     transformPageData,
+    rewrites,
   }
 }
 

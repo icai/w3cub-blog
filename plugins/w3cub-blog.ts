@@ -4,7 +4,8 @@
  * 功能：
  *  - 扫描 docs/_posts/*.md（原 Octopress/Jekyll 格式文件名 YYYY-MM-DD-slug.md）
  *  - 解析 frontmatter（title / categories / tags / comments / date 等）
- *  - 通过 rewrites 将每篇帖子映射为原 URL：/blog/YYYY/MM/DD/slug/
+ *  - 通过 rewrites 将每篇帖子映射为 permalink 配置的 URL（Jekyll 风格，默认
+ *    /blog/:year/:month/:day/:title/；目录式（尾斜杠）与文件式（.html）由 permalink 结尾决定）
  *  - 提供虚拟模块数据：virtual:w3cub:posts / :categories / :tags / :archives
  *  - 开发模式监听 _posts 目录变更并触发整页刷新
  *  - 构建结束后生成 atom.xml 与 sitemap.xml
@@ -16,6 +17,7 @@ import type { Plugin } from 'vite'
 import type { PageData, SiteConfig } from 'vitepress'
 import MarkdownIt from 'markdown-it'
 import { siteConfig, type W3cubSiteConfig } from './site-config'
+import { permalinkToMdPath, permalinkUrl, type PermalinkVars } from './permalink'
 
 /* ------------------------------------------------------------------ */
 /* 类型定义                                                             */
@@ -74,8 +76,16 @@ export interface W3cubTaxonomy {
 export interface W3cubBlogOptions {
   /** _posts 目录（相对项目根） */
   postsDir?: string
-  /** 路由前缀，默认 /blog */
+  /** 路由前缀，默认 /blog（作为默认 permalink 前缀，并用于标签/分类/分页/feed 路由） */
   routePrefix?: string
+  /**
+   * 博客文章 URL 的 Jekyll 风格 permalink 模板，默认 /blog/:year/:month/:day/:title/。
+   * 支持占位符：:year :month :day :i_month :i_day :short_year :title :slug :name :categories。
+   * 以 / 结尾 -> 目录式 URL（/blog/2012/11/10/music-city-hall/）；
+   * 以 .html 结尾 -> 文件式 URL（/blog/2012/11/10/music-city-hall.html）；
+   * 无尾斜杠亦无扩展名 -> 视为文件式，URL 补 .html。
+   */
+  permalink?: string
   /** 站点地址（用于生成绝对 URL / atom / sitemap） */
   baseUrl?: string
   /** 首页每页文章数，默认 10 */
@@ -199,6 +209,28 @@ function toUrl(name: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
+/** 文章 permalink 占位符变量（Jekyll 语义：:title 即文件名 slug；:categories 为分类 slug 以 / 连接） */
+function postPermalinkVars(
+  year: string,
+  month: string,
+  day: string,
+  slug: string,
+  categories: string[],
+): PermalinkVars {
+  return {
+    year,
+    month,
+    day,
+    title: slug,
+    slug,
+    name: slug,
+    categories: categories.map((c) => toUrl(c)).join('/'),
+    i_month: String(Number(month)),
+    i_day: String(Number(day)),
+    short_year: year.slice(2),
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* 主插件                                                               */
 /* ------------------------------------------------------------------ */
@@ -217,6 +249,7 @@ function scanFiles(dir: string): string[] {
 export function createW3cubBlog(options: W3cubBlogOptions = {}) {
   const postsDir = path.resolve(process.cwd(), options.postsDir ?? 'docs/_posts')
   const routePrefix = (options.routePrefix ?? '/blog').replace(/\/+$/, '')
+  const permalink = options.permalink ?? `${routePrefix}/:year/:month/:day/:title/`
   const baseUrl = (options.baseUrl ?? siteConfig.url).replace(/\/+$/, '')
   const pageSize = options.pageSize ?? 10
   const feedCount = options.feedCount ?? 20
@@ -253,7 +286,7 @@ export function createW3cubBlog(options: W3cubBlogOptions = {}) {
           ? [String(data.tags)]
           : []
 
-      const route = `${routePrefix}/${year}/${month}/${day}/${slug}/`
+      const route = permalinkUrl(permalink, postPermalinkVars(year, month, day, slug, categories))
       const dateStr = String(data.date || `${year}-${month}-${day}`)
       const comments = data.comments !== false
       const statement = data.statement === true
@@ -269,7 +302,8 @@ export function createW3cubBlog(options: W3cubBlogOptions = {}) {
 
       list.push({
         file,
-        relativePath: `${routePrefix.slice(1)}/${year}/${month}/${day}/${slug}.md`,
+        // 重写后的相对路径（由 permalink 决定），如 blog/2012/11/10/music-city-hall/index.md
+        relativePath: permalinkToMdPath(route),
         title: String(data.title ?? slug),
         date: dateStr,
         year,
@@ -422,11 +456,13 @@ export function createW3cubBlog(options: W3cubBlogOptions = {}) {
     ]
     for (const { kind, dir } of taxTypes) {
       const base = path.join(taxonomyPageDir, dir)
-      const mdFile = path.join(base, '[slug].md')
-      const pathsFile = path.join(base, '[slug].paths.ts')
+      const mdFile = path.join(base, '[slug]', 'index.md')
+      const pathsFile = path.join(base, '[slug]', 'index.paths.ts')
       if (generateTaxonomyPages) {
         // 注意：frontmatter（--- 开头）必须在文件首行，生成标记注释须放在 frontmatter 之后，
-        // 否则 VitePress 无法解析 frontmatter，会把 "layout: page / title: ..." 渲染成正文文本
+        // 否则 VitePress 无法解析 frontmatter，会把 "layout: page / title: ..." 渲染成正文文本。
+        // 模板放在 [slug]/index.md 下，resolvedPath 形如 blog/tags/keka/index.md，
+        // 从而保持旧站风格的尾斜杠干净 URL（/blog/tags/keka/ -> keka/index.html）。
         writeFileIfChanged(
           mdFile,
           `---\nlayout: page\ntitle: ${kind === 'tag' ? 'Tags' : 'Categories'}\n---\n\n${GEN_MARK}\n<TaxonomyPage />\n`,
@@ -444,17 +480,22 @@ export function createW3cubBlog(options: W3cubBlogOptions = {}) {
         removeFileIfExists(mdFile)
         removeFileIfExists(pathsFile)
       }
+      // 清理旧式平铺模板（[slug].md + [slug].paths.ts），统一改为 [slug]/index.md 目录式
+      removeFileIfExists(path.join(base, '[slug].md'))
+      removeFileIfExists(path.join(base, '[slug].paths.ts'))
     }
 
-    // 分页（第 2..N 页）：docs/posts/[n].md + [n].paths.ts
+    // 分页（第 2..N 页）：docs/posts/[n]/index.md + index.paths.ts
     const totalPages = Math.max(1, Math.ceil(posts.length / pageSize))
+    const paginationMd = path.join(paginationPageDir, '[n]', 'index.md')
+    const paginationPaths = path.join(paginationPageDir, '[n]', 'index.paths.ts')
     if (generatePaginationPages) {
       writeFileIfChanged(
-        path.join(paginationPageDir, '[n].md'),
+        paginationMd,
         `---\nlayout: page\ntitle: Posts\n---\n\n${GEN_MARK}\n<BlogIndex />\n`,
       )
       writeFileIfChanged(
-        path.join(paginationPageDir, '[n].paths.ts'),
+        paginationPaths,
         pathsModule(
           Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => ({
             n: String(i + 2),
@@ -462,9 +503,12 @@ export function createW3cubBlog(options: W3cubBlogOptions = {}) {
         ),
       )
     } else {
-      removeFileIfExists(path.join(paginationPageDir, '[n].md'))
-      removeFileIfExists(path.join(paginationPageDir, '[n].paths.ts'))
+      removeFileIfExists(paginationMd)
+      removeFileIfExists(paginationPaths)
     }
+    // 清理旧式平铺模板（[n].md + [n].paths.ts）
+    removeFileIfExists(path.join(paginationPageDir, '[n].md'))
+    removeFileIfExists(path.join(paginationPageDir, '[n].paths.ts'))
   }
 
   /* ------------------------- transformPageData（动态路由页面标题） ------------------------- */
@@ -491,7 +535,17 @@ export function createW3cubBlog(options: W3cubBlogOptions = {}) {
   function rewrites(page: string): string | undefined {
     const m = page.match(/^_posts\/(\d{4})-(\d{2})-(\d{2})-(.+)\.(?:md|markdown|mdown)$/)
     if (m) {
-      return `blog/${m[1]}/${m[2]}/${m[3]}/${m[4]}/index.md`
+      const [, year, month, day, slug] = m
+      // 优先按已扫描的文章数据（含 categories，供 :categories 占位符使用）计算，
+      // 与 scan() 里写入的 route 保持一致；未命中时按基础变量兜底
+      const post = posts.find(
+        (p) => p.year === year && p.month === month && p.day === day && p.slug === slug,
+      )
+      const url = permalinkUrl(
+        permalink,
+        postPermalinkVars(year, month, day, slug, post?.categories ?? []),
+      )
+      return permalinkToMdPath(url)
     }
     return undefined
   }

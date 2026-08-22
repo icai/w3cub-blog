@@ -4,12 +4,14 @@ import { createHtmlPages } from '../plugins/html-pages'
 import { createSlides } from '../plugins/slides'
 import { markdownTocPlugin } from '../plugins/markdown-toc'
 
-// 初始化博客插件：扫描 docs/_posts，生成 /blog/YYYY/MM/DD/slug/ 路由与数据
+// 初始化博客插件：扫描 docs/_posts，按 permalink 生成文章 URL（默认 /blog/:year/:month/:day/:title/）
 // 标签/分类详情页（/blog/tags|categories/<slug>/）与分页（/posts/<n>/）为有规律的数据驱动页面，
 // 使用 VitePress Dynamic Routes（docs/blog/tags|categories/[slug].md+[slug].paths.ts、
 // docs/posts/[n].md+[n].paths.ts）在运行时动态枚举，每个页面均为虚拟页面，无物理源文件
 // （模板文件已 .gitignore，不入仓库；如不希望产出这类页面，可设
 //  generateTaxonomyPages / generatePaginationPages 为 false，模板将被删除）。
+// permalink 为 Jekyll 风格模板：以 / 结尾 -> 目录式 URL（/blog/2012/11/10/slug/），
+// 以 .html 结尾 -> 文件式 URL（/blog/2012/11/10/slug.html），其余占位符见插件类型注释。
 const blog = createW3cubBlog({
   postsDir: 'docs/_posts',
   baseUrl: 'http://blog.w3cub.com',
@@ -17,15 +19,18 @@ const blog = createW3cubBlog({
   feedCount: 20,
   generateTaxonomyPages: true,
   generatePaginationPages: true,
+  permalink: '/blog/:year/:month/:day/:title/',
 })
 
 // 初始化 HTML 页面数据源插件：扫描 docs/_tools 的 HTML 数据源，
-// 暴露 virtual:w3cub:html-pages，并自动生成 docs/tools/<name>/index.md 页面 stub
+// 暴露 virtual:w3cub:html-pages，并自动生成工具页动态路由模板
 // （componentTools 命中的工具改用专用 Vue 组件渲染，如 keycode -> KeyCodeTool）
+// permalink 默认 /tools/:path/（:path 支持含子目录的页面名，如 jquery/addBack）
 // 可用环境变量 W3CUB_TOOLS_DIR 覆盖数据源目录
 const htmlPages = createHtmlPages({
   sourceDir: process.env.W3CUB_TOOLS_DIR ?? 'docs/_tools',
   routePrefix: '/tools',
+  permalink: '/tools/:path/',
   componentTools: {
     keycode: 'KeyCodeTool',
     pinyin: 'PinyinTool',
@@ -33,13 +38,16 @@ const htmlPages = createHtmlPages({
 })
 
 // 初始化幻灯片数据源插件：扫描 docs/_slides 的 Markdown（已从旧站迁移入项目），
-// 解析为 PPT 数据（virtual:w3cub:slides），并生成 docs/slides/<name>/index.md 页面 stub
+// 解析为 PPT 数据（virtual:w3cub:slides），并生成演讲页动态路由模板
+// permalink 默认 /slides/:name/
 const slides = createSlides({
   sourceDir: process.env.W3CUB_SLIDES_DIR ?? 'docs/_slides',
+  permalink: '/slides/:name/',
 })
 
-// rewrites 要求返回 string；非帖子返回原路径（即不重写）
-const rewrites = (page: string): string => blog.rewrites(page) ?? page
+// rewrites 要求返回 string；依次尝试博客 / 工具 / 幻灯片插件的重写，未命中返回原路径（即不重写）
+const rewrites = (page: string): string =>
+  blog.rewrites(page) ?? htmlPages.rewrites(page) ?? slides.rewrites(page) ?? page
 
 export default defineConfig({
   title: "W3cub Blog",
@@ -58,7 +66,8 @@ export default defineConfig({
 
   base: '/',
 
-  // 博客帖子 URL 兼容：_posts/YYYY-MM-DD-slug.md -> /blog/YYYY/MM/DD/slug/
+  // 博客/工具/幻灯片 URL 重写：_posts/YYYY-MM-DD-slug.md -> permalink 目标（如 /blog/YYYY/MM/DD/slug/），
+  // 工具/幻灯片 staging 动态路由模板 -> permalink 目标；未命中即不重写
   rewrites,
 
   // 构建结束生成 atom.xml / sitemap.xml
