@@ -6,9 +6,18 @@ import PostComments from './components/PostComments.vue'
 import ShareButtons from './components/ShareButtons.vue'
 import posts from 'virtual:w3cub:posts'
 import site from 'virtual:w3cub:site'
-import type { W3cubPost } from '../../plugins/w3cub-blog'
+import tagsData from 'virtual:w3cub:tags'
+import categoriesData from 'virtual:w3cub:categories'
+import type { W3cubPost, W3cubTaxonomy } from '../../plugins/w3cub-blog'
 
 const route = useRoute()
+
+// 标签/分类名 -> slug 映射，用于渲染可点击的标签/分类链接
+const tagSlug = new Map(tagsData.map((t: W3cubTaxonomy) => [t.name, t.slug]))
+const catSlug = new Map(categoriesData.map((c: W3cubTaxonomy) => [c.name, c.slug]))
+function slugOf(map: Map<string, string>, name: string): string {
+  return map.get(name) ?? name.toLowerCase().replace(/\s+/g, '-')
+}
 
 // 移动端侧栏抽屉开关
 const menuOpen = ref(false)
@@ -129,11 +138,19 @@ watch(
                 </div>
                 <span v-if="post.categories.length" class="cats">
                   <FolderOpen />
-                  {{ post.categories.join(' ') }}
+                  <a
+                    v-for="c in post.categories"
+                    :key="c"
+                    :href="`/blog/categories/${slugOf(catSlug, c)}/`"
+                  >{{ c }}</a>
                 </span>
                 <span v-if="post.tags.length" class="tags">
                   <Tags />
-                  {{ post.tags.join(' ') }}
+                  <a
+                    v-for="t in post.tags"
+                    :key="t"
+                    :href="`/blog/tags/${slugOf(tagSlug, t)}/`"
+                  >{{ t }}</a>
                 </span>
                 <span v-if="post.comments" class="comments">
                   <MessageSquare />

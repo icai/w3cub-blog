@@ -2,7 +2,14 @@
 import { computed } from 'vue'
 import { Calendar, FolderOpen, MessageSquare, ArrowLeft, ArrowRight, ArrowRight as ArrowRightSm } from '@lucide/vue'
 import posts from 'virtual:w3cub:posts'
-import type { W3cubPost } from '../../../plugins/w3cub-blog'
+import categoriesData from 'virtual:w3cub:categories'
+import type { W3cubTaxonomy } from '../../../plugins/w3cub-blog'
+
+// 分类名 -> slug 映射，用于渲染可点击的分类链接
+const catSlug = new Map(categoriesData.map((c: W3cubTaxonomy) => [c.name, c.slug]))
+function slugOf(name: string): string {
+  return catSlug.get(name) ?? name.toLowerCase().replace(/\s+/g, '-')
+}
 
 const props = withDefaults(defineProps<{ page?: number }>(), { page: 1 })
 const pageSize = 10
@@ -23,10 +30,6 @@ function fmtDate(d: string): string {
   const [, y, mo, day] = m
   return `${MONTHS[Number(mo) - 1] ?? mo} ${Number(day)}, ${y}`
 }
-
-function catsText(p: W3cubPost): string {
-  return p.categories.join(' ')
-}
 </script>
 
 <template>
@@ -46,7 +49,11 @@ function catsText(p: W3cubPost): string {
         </div>
         <div v-if="p.categories.length" class="cats">
           <FolderOpen />
-          {{ catsText(p) }}
+          <a
+            v-for="c in p.categories"
+            :key="c"
+            :href="`/blog/categories/${slugOf(c)}/`"
+          >{{ c }}</a>
         </div>
         <span v-if="p.comments" class="comments">
           <MessageSquare />

@@ -11,6 +11,7 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
+import { hanziToPinyin } from './pinyin'
 import type { Plugin } from 'vite'
 import type { SiteConfig } from 'vitepress'
 import MarkdownIt from 'markdown-it'
@@ -156,28 +157,32 @@ function parseFrontmatter(content: string): { data: RawFrontmatter; body: string
 }
 
 /* ------------------------------------------------------------------ */
-/* 标签 / 分类 slug 化（对齐原 Jekyll StringEx#to_url）                    */
+/* 标签 / 分类 slug 化                                                    */
 /* ------------------------------------------------------------------ */
 
 /**
- * 历史遗留标签（中文等）无法用通用规则还原成旧站 URL，直接映射到 Jekyll 产物。
+ * 个别标签无法用拼音规则还原（如需要保留的历史 URL），直接映射。
  * 新内容建议使用 ASCII 标签，会被下方通用规则自动处理。
  */
 const SLUG_OVERRIDES: Record<string, string> = {
   知乎: 'zhi-hu',
-  '总结，n2017': 'zong-jie-,n2017',
 }
 
-/** 与 Jekyll to_url 行为对齐：小写、空格/下划线 -> 连字符，去掉其余标点。
+/** 中文 -> 连续小写拼音（无音调），非中文片段原样保留，用于标签/分类 slug 化 */
+function toPinyin(name: string): string {
+  return hanziToPinyin(name)
+}
+
+/** 生成标签/分类 slug：小写、空格/下划线 -> 连字符，去掉其余标点。
+ * 中文先转为拼音（如 总结 -> zongjie），保证 URL 不含中文字符。
  * 注：VitePress 对所有文件路由一律转为小写输出，因此 slug 统一小写以保持一致。 */
 function toUrl(name: string): string {
   const hit = SLUG_OVERRIDES[name]
   if (hit) return hit
-  return name
-    .trim()
+  return toPinyin(name)
     .toLowerCase()
     .replace(/[\s_]+/g, '-')
-    .replace(/[^\w\u4e00-\u9fa5-]+/g, '-')
+    .replace(/[^\w-]+/g, '-')
     .replace(/-{2,}/g, '-')
     .replace(/^-+|-+$/g, '')
 }

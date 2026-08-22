@@ -21,6 +21,7 @@ const htmlPages = createHtmlPages({
   routePrefix: '/tools',
   componentTools: {
     keycode: 'KeyCodeTool',
+    pinyin: 'PinyinTool',
   },
 })
 
