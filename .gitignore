@@ -1,6 +1,6 @@
 node_modules
 dist/
 .env
-.vitepress
+.vitepress/cache
 public
 design

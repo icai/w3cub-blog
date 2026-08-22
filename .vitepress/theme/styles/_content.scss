@@ -1,0 +1,475 @@
+// ============================================================
+// 主栏内容：文章列表 / 单篇 / 排版 / 分页 / 评论
+// ============================================================
+
+@use 'vars' as *;
+
+body.blog #content.inner {
+  // 文章卡片
+  article.post {
+    margin-bottom: 44px;
+    padding-bottom: 36px;
+    border-bottom: 1px solid $border;
+
+    &:last-of-type {
+      border-bottom: none;
+    }
+  }
+
+  // meta 栏（日期/分类/标签/评论），现代小字 + lucide 图标
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 20px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: $text-muted;
+
+    & > span,
+    & > div {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+
+      svg {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+        color: $text-soft;
+      }
+
+      a {
+        color: $text-muted;
+
+        &:hover {
+          color: $link;
+        }
+      }
+    }
+  }
+
+  // 标题
+  h1.title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 16px;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: $heading;
+    letter-spacing: -0.01em;
+
+    svg {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      color: $accent;
+    }
+
+    a {
+      color: $heading;
+
+      &:hover {
+        color: $link;
+      }
+    }
+  }
+
+  // 正文排版
+  .entry-content {
+    font-size: 16px;
+    line-height: 1.8;
+    color: $text;
+    overflow-wrap: break-word;
+
+    & > *:first-child {
+      margin-top: 0;
+    }
+    & > *:last-child {
+      margin-bottom: 0;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      color: $heading;
+      font-weight: 700;
+      line-height: 1.4;
+      margin: 1.8em 0 0.6em;
+    }
+    h2 { font-size: 1.5em; padding-bottom: 8px; border-bottom: 1px solid $border; }
+    h3 { font-size: 1.25em; }
+    h4 { font-size: 1.1em; }
+
+    p {
+      margin: 0.9em 0;
+    }
+
+    a {
+      color: $link;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+
+      &:hover {
+        color: $link-hover;
+        text-decoration: underline;
+      }
+    }
+
+    strong, b {
+      color: $heading;
+      font-weight: 700;
+    }
+
+    em {
+      color: $text;
+    }
+
+    blockquote {
+      margin: 1.4em 0;
+      padding: 14px 18px;
+      background-color: $bg-soft;
+      border-left: 4px solid $accent;
+      border-radius: 0 $radius $radius 0;
+      color: $text-muted;
+
+      p { margin: 0.5em 0; }
+      & > p:first-child { margin-top: 0; }
+      & > p:last-child { margin-bottom: 0; }
+    }
+
+    ul, ol {
+      padding-left: 1.5em;
+      margin: 0.9em 0;
+
+      li {
+        margin: 0.35em 0;
+
+        &::marker {
+          color: $accent;
+        }
+      }
+    }
+
+    img {
+      display: block;
+      margin: 1.4em auto;
+      border-radius: $radius;
+      box-shadow: $shadow-sm;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid $border;
+      margin: 2em 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.4em 0;
+      font-size: 14.5px;
+
+      th, td {
+        border: 1px solid $border;
+        padding: 9px 12px;
+        text-align: left;
+      }
+      th {
+        background-color: $bg-soft;
+        color: $heading;
+        font-weight: 600;
+      }
+      tr:nth-child(even) td {
+        background-color: $bg-soft;
+      }
+    }
+
+    // 摘要里的"阅读全文"
+    .more-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: none;
+        color: $link-hover;
+
+        svg {
+          transform: translateX(2px);
+        }
+      }
+
+      svg {
+        width: 15px;
+        height: 15px;
+        transition: transform 0.15s ease;
+      }
+    }
+  }
+
+  // 分页
+  #pagenavi {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+    padding-top: 20px;
+    border-top: 1px solid $border;
+
+    a.prev, a.next {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border: 1px solid $border-strong;
+      border-radius: $radius;
+      font-size: 14px;
+      font-weight: 600;
+      color: $text;
+      background-color: $content-bg;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+
+      &:hover {
+        border-color: $link;
+        color: $link;
+        background-color: $bg-soft;
+      }
+
+      svg {
+        width: 15px;
+        height: 15px;
+      }
+    }
+
+    .center a {
+      font-size: 13px;
+      color: $text-muted;
+
+      &:hover {
+        color: $link;
+      }
+    }
+  }
+
+  // Disqus 评论区
+  .post-comments {
+    margin-top: 44px;
+    padding-top: 24px;
+    border-top: 1px solid $border;
+
+    .comment-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 18px;
+      font-size: 1.3em;
+      font-weight: 700;
+      color: $heading;
+
+      svg {
+        width: 20px;
+        height: 20px;
+        color: $accent;
+      }
+    }
+  }
+
+  // [译] 翻译标记（列表页 & 单篇页标题旁）
+  .translate-mark {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 1px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.6;
+    color: #fff;
+    background-color: $accent;
+    border-radius: $radius-sm;
+    vertical-align: middle;
+  }
+
+  // 翻译文章的原文链接
+  .original-title {
+    margin: -8px 0 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: $text-muted;
+
+    a {
+      color: $link;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+
+      &:hover {
+        color: $link-hover;
+      }
+    }
+  }
+
+  // 版权声明（statement: true 的文章）
+  .post-statement {
+    margin-top: 32px;
+    padding: 14px 18px;
+    font-size: 13.5px;
+    color: $text-muted;
+    background-color: $bg-soft;
+    border: 1px solid $border;
+    border-radius: $radius;
+
+    p {
+      margin: 0;
+    }
+
+    a {
+      color: $link;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+
+      &:hover {
+        color: $link-hover;
+      }
+    }
+  }
+
+  // 分享按钮（单篇页底部）
+  .share-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid $border;
+
+    .share-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: $text-muted;
+
+      svg {
+        width: 15px;
+        height: 15px;
+        color: $text-soft;
+      }
+    }
+
+    .share-btn {
+      padding: 6px 14px;
+      border: 1px solid $border-strong;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: $text;
+      background-color: $content-bg;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+
+      &:hover {
+        border-color: $link;
+        color: $link;
+        background-color: $bg-soft;
+      }
+    }
+
+    // 微信二维码弹层
+    .share-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: rgba(17, 24, 39, 0.5);
+
+      .share-modal-card {
+        position: relative;
+        padding: 26px 30px 24px;
+        background-color: $content-bg;
+        border-radius: $radius-lg;
+        box-shadow: $shadow;
+        text-align: center;
+
+        p {
+          margin: 0 0 14px;
+          font-size: 14px;
+          color: $text;
+        }
+
+        img {
+          display: block;
+          margin: 0 auto;
+          border-radius: $radius-sm;
+          box-shadow: none;
+        }
+
+        .share-modal-close {
+          position: absolute;
+          top: 10px;
+          right: 10px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          padding: 4px;
+          border: none;
+          background: none;
+          color: $text-muted;
+          cursor: pointer;
+
+          svg {
+            width: 18px;
+            height: 18px;
+          }
+
+          &:hover {
+            color: $heading;
+          }
+        }
+      }
+    }
+  }
+
+  // [TOC] 生成的目录
+  .toc {
+    margin: 1.4em 0;
+    padding: 16px 20px;
+    background-color: $bg-soft;
+    border: 1px solid $border;
+    border-radius: $radius;
+
+    ul {
+      margin: 0;
+      padding-left: 1.2em;
+
+      ul {
+        margin: 0.2em 0;
+      }
+    }
+
+    li {
+      margin: 0.25em 0;
+
+      &::marker {
+        color: $accent;
+      }
+    }
+
+    a {
+      color: $text;
+
+      &:hover {
+        color: $link;
+      }
+    }
+  }
+}

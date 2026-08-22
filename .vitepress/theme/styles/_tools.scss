@@ -1,0 +1,850 @@
+// ============================================================
+// 工具子页通用样式：textarea / 按钮 / 代码高亮输出
+// + 遗留 HTML 数据源（HtmlPage 直引）的 Bootstrap/旧站样式迁移
+// ============================================================
+
+@use 'vars' as *;
+
+body.blog #content.inner article.tool {
+  // 标题（沿用单篇 h1.title 风格）
+  h1 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 16px;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: $heading;
+    letter-spacing: -0.01em;
+  }
+
+  > hr {
+    border: none;
+    border-top: 1px solid $border;
+    margin: 0 0 24px;
+  }
+
+  // 正文排版（HtmlPage 的内容容器）
+  .content {
+    font-size: 15.5px;
+    line-height: 1.75;
+    color: $text;
+    overflow-wrap: break-word;
+
+    & > *:first-child {
+      margin-top: 0;
+    }
+    & > *:last-child {
+      margin-bottom: 0;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      color: $heading;
+      font-weight: 700;
+      line-height: 1.4;
+      margin: 1.7em 0 0.6em;
+    }
+    h2 {
+      font-size: 1.35em;
+      padding-bottom: 8px;
+      border-bottom: 1px solid $border;
+    }
+    h3 { font-size: 1.15em; }
+    h4 { font-size: 1.05em; }
+
+    p {
+      margin: 0.9em 0;
+    }
+
+    a {
+      color: $link;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+
+      &:hover {
+        color: $link-hover;
+      }
+    }
+
+    strong, b { color: $heading; font-weight: 700; }
+    em { color: $text; }
+
+    small {
+      color: $text-muted;
+      font-weight: 400;
+      font-size: 0.82em;
+    }
+
+    ul, ol {
+      padding-left: 1.5em;
+      margin: 0.9em 0;
+
+      li { margin: 0.35em 0; }
+    }
+
+    .clearfix::after {
+      content: '';
+      display: block;
+      clear: both;
+    }
+
+    // 旧站 Bootstrap 表格
+    table.table,
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2em 0;
+      font-size: 14px;
+
+      th, td {
+        border: 1px solid $border;
+        padding: 8px 12px;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background-color: $bg-soft;
+        color: $heading;
+        font-weight: 600;
+      }
+      &.table-hover tbody tr:hover td {
+        background-color: $bg-hover;
+      }
+    }
+
+    // 旧站文本域（tarea / yarea）
+    textarea.tarea,
+    textarea.yarea,
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid $border-strong;
+      border-radius: $radius;
+      background-color: $content-bg;
+      font-family: $font-mono;
+      font-size: 13px;
+      line-height: 1.6;
+      color: $text;
+      resize: vertical;
+      box-sizing: border-box;
+
+      &:focus {
+        outline: none;
+        border-color: $link;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      }
+    }
+    textarea.yarea {
+      background-color: $bg-soft;
+    }
+
+    // 旧站按钮
+    input.btn,
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 16px;
+      margin: 4px 6px 4px 0;
+      border: 1px solid $border-strong;
+      border-radius: $radius;
+      background-color: $content-bg;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: inherit;
+      color: $text;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+
+      &:hover {
+        border-color: $link;
+        color: $link;
+        background-color: $bg-soft;
+      }
+
+      &.btn-primary {
+        border-color: $accent;
+        background-color: $accent;
+        color: #ffffff;
+
+        &:hover {
+          border-color: $link-hover;
+          background-color: $link-hover;
+          color: #ffffff;
+        }
+      }
+    }
+
+    // 代码块（含 CodeMirror 高亮预览）
+    pre {
+      margin: 1.1em 0;
+      padding: 14px 16px;
+      border: 1px solid $code-border;
+      border-radius: $radius;
+      background-color: $code-bg;
+      font-family: $font-mono;
+      font-size: 13px;
+      line-height: 1.6;
+      color: $code-text;
+      white-space: pre;
+      overflow-x: auto;
+
+      code {
+        padding: 0;
+        background: transparent;
+        color: inherit;
+        font-size: inherit;
+        border-radius: 0;
+      }
+    }
+    code {
+      padding: 2px 6px;
+      border-radius: $radius-sm;
+      background-color: $code-inline-bg;
+      color: $code-inline-text;
+      font-family: $font-mono;
+      font-size: 0.9em;
+    }
+
+    // CodeMirror 默认主题输出框
+    pre.cm-s-default {
+      border-left-width: 4px;
+      border-left-color: $accent;
+      background-color: $bg-soft;
+      color: $text;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    // jQuery 手册页
+    .jq-page-content {
+      h3 {
+        margin-top: 1.5em;
+        padding-bottom: 6px;
+        border-bottom: 1px solid $border;
+      }
+      h4 {
+        margin: 1.1em 0 0.4em;
+        font-weight: 600;
+      }
+      .desc, .longdesc, .parameter, .example {
+        p { margin: 0.6em 0; }
+      }
+      .parameter h4 {
+        code, span { color: $text-muted; font-weight: 400; }
+      }
+    }
+
+    // jQuery 手册底部“回首页”按钮（原 <i class="fa fa-css3"> 已替换为内联 SVG + 文字）
+    .jquery-home {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid $border;
+
+      .btn.btn-default {
+        gap: 8px;
+        padding: 8px 18px;
+
+        svg {
+          width: 16px;
+          height: 16px;
+          flex-shrink: 0;
+        }
+
+        span {
+          font-weight: 600;
+        }
+      }
+    }
+
+    // jQuery 手册首页
+    .jq-cheetsheat {
+      .item {
+        margin-bottom: 28px;
+      }
+      h2 {
+        border-bottom: 2px solid $accent;
+        padding-bottom: 8px;
+      }
+      h3 {
+        font-size: 1em;
+        font-weight: 600;
+        color: $heading;
+        border: none;
+        margin: 1.2em 0 0.3em;
+      }
+      ul {
+        margin: 0.4em 0;
+      }
+      li {
+        margin: 0.25em 0;
+      }
+      a {
+        text-decoration: none;
+
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+      sup {
+        color: $accent;
+        font-size: 0.75em;
+        margin-left: 3px;
+      }
+    }
+
+    // httpcode 头部说明块
+    .page-head {
+      background-color: $bg-soft;
+      border: 1px solid $border;
+      border-left: 4px solid $accent;
+      border-radius: $radius;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+
+      p { margin: 0.6em 0; }
+    }
+
+    // 工具栏提示（keycode 等）
+    .pull-right {
+      float: right;
+    }
+    .eventNotifier {
+      width: 108px;
+      float: left;
+      color: #000080;
+      border: 1px dotted #000080;
+      padding: 4px;
+      background-color: #ffffff;
+      margin: 3px;
+    }
+    .eventNotifier.dirty {
+      border: 1px solid #0ca2ff;
+      color: #ffffff;
+      background-color: #0ca2ff;
+    }
+    .report-area h2 {
+      margin-top: 20px;
+    }
+  }
+}
+
+// ============================================================
+// 现代工具组件（tool-app）样式
+// ============================================================
+
+body.blog #content.inner .tool-app {
+  h2 {
+    font-size: 1.2em;
+    font-weight: 700;
+    color: $heading;
+    margin: 24px 0 10px;
+  }
+
+  // 输入/输出文本域
+  textarea.tool-textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 12px 14px;
+    border: 1px solid $border-strong;
+    border-radius: $radius;
+    background-color: $content-bg;
+    font-family: $font-mono;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: $text;
+    resize: vertical;
+    box-sizing: border-box;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+    &:focus {
+      outline: none;
+      border-color: $link;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+  }
+
+  // 按钮组
+  .tool-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0 4px;
+
+    button,
+    select.tool-select {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 16px;
+      border: 1px solid $border-strong;
+      border-radius: $radius;
+      background-color: $content-bg;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: inherit;
+      color: $text;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+
+      svg {
+        width: 15px;
+        height: 15px;
+      }
+
+      &:hover:not(:disabled) {
+        border-color: $link;
+        color: $link;
+        background-color: $bg-soft;
+      }
+
+      &:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+    }
+
+    // 主按钮（高亮）
+    button.tool-primary {
+      border-color: $accent;
+      background-color: $accent;
+      color: #ffffff;
+
+      &:hover:not(:disabled) {
+        border-color: $link-hover;
+        background-color: $link-hover;
+        color: #ffffff;
+      }
+    }
+  }
+
+  // 高亮预览区
+  pre.tool-output {
+    margin: 12px 0;
+    padding: 14px 16px;
+    border: 1px solid $border;
+    border-left-width: 4px;
+    border-left-color: $accent;
+    border-radius: $radius;
+    background-color: $bg-soft;
+    font-family: $font-mono;
+    font-size: 13px;
+    line-height: 1.6;
+    color: $text;
+    white-space: pre-wrap;
+    word-break: break-all;
+    overflow-x: auto;
+  }
+
+  // 提示小字
+  .tool-hint,
+  .tool-tip {
+    font-size: 13px;
+    color: $text-muted;
+    margin: 6px 0 0;
+  }
+
+  .tool-error {
+    color: #dc2626;
+  }
+
+  // 文本域尺寸变体
+  textarea.tool-textarea-lg {
+    min-height: 320px;
+  }
+
+  textarea.tool-textarea-sm {
+    min-height: 90px;
+  }
+
+  // 内联下拉（js 压缩工具）
+  .tool-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: $text;
+
+    select {
+      padding: 5px 8px;
+      border: 1px solid $border-strong;
+      border-radius: $radius;
+      background-color: $content-bg;
+      font-size: 13px;
+      font-family: inherit;
+      color: $text;
+    }
+  }
+}
+
+// ============================================================
+// KeyCode 实时按键测试（keycode 工具）
+// ============================================================
+
+body.blog #content.inner .tool-app.keycode-app {
+  .kc-hero {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 18px 28px;
+    padding: 20px 22px;
+    border: 1px solid $border;
+    border-left: 4px solid $accent;
+    border-radius: $radius;
+    background-color: $bg-soft;
+    margin-bottom: 8px;
+
+    .kc-hero-main {
+      .kc-key-big {
+        font-size: 34px;
+        font-weight: 700;
+        color: $heading;
+        line-height: 1.2;
+        letter-spacing: 0.02em;
+        text-transform: lowercase;
+        word-break: break-all;
+      }
+
+      .kc-prompt {
+        margin: 8px 0 0;
+        font-size: 13px;
+        color: $text-muted;
+      }
+    }
+
+    .kc-details {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      gap: 6px 22px;
+      align-content: start;
+
+      .kc-detail {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+
+        span {
+          font-size: 12px;
+          color: $text-soft;
+          min-width: 52px;
+        }
+
+        b {
+          font-size: 14px;
+          font-weight: 600;
+          color: $text;
+          font-family: $font-mono;
+          word-break: break-all;
+        }
+      }
+    }
+
+    .kc-mods {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      grid-column: 1 / -1;
+
+      .kc-mod {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 12px;
+        border: 1px solid $border-strong;
+        border-radius: 999px;
+        background-color: $content-bg;
+        font-size: 12px;
+        font-weight: 600;
+        color: $text-soft;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+        &.on {
+          border-color: $accent;
+          background-color: $accent;
+          color: #ffffff;
+        }
+      }
+    }
+  }
+
+  .kc-group {
+    margin-top: 26px;
+
+    h2 {
+      margin: 0 0 12px;
+    }
+
+    .kc-combo {
+      margin-bottom: 14px;
+
+      h3 {
+        margin: 0 0 6px;
+        font-size: 14px;
+        font-weight: 600;
+        color: $text-muted;
+      }
+    }
+  }
+
+  .kc-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .kc-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 64px;
+    padding: 6px 12px;
+    border: 1px solid $border-strong;
+    border-radius: $radius;
+    background-color: $content-bg;
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: $font-mono;
+    color: $text;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+
+    &.kc-key-sm {
+      min-width: 0;
+      font-size: 11.5px;
+      padding: 4px 9px;
+    }
+
+    &.active {
+      border-color: $accent;
+      background-color: $accent;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+  }
+}
+
+// ============================================================
+// Easing 缓动演示（easing 工具）
+// ============================================================
+
+body.blog #content.inner .tool-app.easing-app {
+  .ez-stage {
+    padding: 20px 22px;
+    border: 1px solid $border;
+    border-left: 4px solid $accent;
+    border-radius: $radius;
+    background-color: $bg-soft;
+    margin-bottom: 26px;
+
+    .ez-stage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+
+      .ez-selected {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        min-width: 0;
+
+        .ez-selected-label {
+          font-size: 12px;
+          color: $text-soft;
+          white-space: nowrap;
+        }
+
+        b {
+          font-size: 18px;
+          font-weight: 700;
+          color: $heading;
+          font-family: $font-mono;
+          word-break: break-all;
+        }
+      }
+
+      .ez-play {
+        margin: 0;
+        flex-shrink: 0;
+      }
+    }
+
+    .ez-track {
+      position: relative;
+      padding: 0 18px;
+      height: 34px;
+
+      .ez-rail {
+        position: absolute;
+        left: 18px;
+        right: 18px;
+        top: 50%;
+        height: 4px;
+        transform: translateY(-50%);
+        border-radius: 999px;
+        background-color: $border-strong;
+      }
+
+      .ez-ball {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #60a5fa, #2563eb);
+        box-shadow: 0 3px 8px rgba(37, 99, 235, 0.35);
+        transform: translate(-50%, -50%);
+      }
+    }
+
+    .ez-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px 24px;
+      margin-top: 16px;
+
+      .ez-progress {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+        min-width: 160px;
+
+        span {
+          font-size: 12px;
+          color: $text-soft;
+          white-space: nowrap;
+        }
+
+        .ez-progress-bar {
+          flex: 1;
+          height: 6px;
+          border-radius: 999px;
+          background-color: $border-strong;
+          overflow: hidden;
+
+          i {
+            display: block;
+            height: 100%;
+            background-color: $text-soft;
+            border-radius: 999px;
+            transition: width 60ms linear;
+          }
+        }
+      }
+
+      .ez-eased {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+
+        span {
+          font-size: 12px;
+          color: $text-soft;
+        }
+
+        b {
+          font-size: 14px;
+          font-weight: 700;
+          color: $accent;
+          font-family: $font-mono;
+        }
+      }
+
+      .ez-duration {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12.5px;
+        color: $text-muted;
+
+        input[type='range'] {
+          accent-color: $accent;
+        }
+
+        b {
+          font-weight: 600;
+          color: $text;
+          font-family: $font-mono;
+        }
+      }
+    }
+  }
+
+  .ez-family {
+    margin-top: 26px;
+
+    h2 {
+      margin: 0 0 12px;
+    }
+  }
+
+  .ez-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+
+  .ez-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 10px 8px;
+    border: 1px solid $border-strong;
+    border-radius: $radius;
+    background-color: $content-bg;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+
+    svg {
+      width: 100%;
+      height: 52px;
+      display: block;
+
+      polyline {
+        fill: none;
+        stroke: $text-soft;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    }
+
+    .ez-name {
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: $font-mono;
+      color: $text;
+      text-align: center;
+    }
+
+    &:hover {
+      border-color: $link;
+      box-shadow: $shadow-sm;
+      transform: translateY(-1px);
+
+      svg polyline {
+        stroke: $link;
+      }
+    }
+
+    &.active {
+      border-color: $accent;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+
+      svg polyline {
+        stroke: $accent;
+      }
+
+      .ez-name {
+        color: $accent;
+      }
+    }
+  }
+}

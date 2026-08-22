@@ -1,0 +1,46 @@
+// ============================================================
+// 基础与排版
+// ============================================================
+
+@use 'vars' as *;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body.blog {
+  margin: 0;
+  font-family: $font-sans;
+  font-size: 16px;
+  line-height: 1.75;
+  color: $text;
+  background-color: $content-bg;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: $link;
+  text-decoration: none;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: $link-hover;
+    text-decoration: none;
+  }
+}
+
+::selection {
+  background-color: rgba(37, 99, 235, 0.18);
+}

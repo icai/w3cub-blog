@@ -1,0 +1,155 @@
+// ============================================================
+// 侧栏内容（头像 / 站点名 / 导航 / 社交 / 格言）
+// ============================================================
+
+@use 'vars' as *;
+
+body.blog .sidebar {
+  .profilepic {
+    margin-bottom: 20px;
+
+    img {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.14);
+      object-fit: cover;
+      display: block;
+    }
+  }
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: 26px;
+    font-weight: 300;
+    line-height: 1.35;
+    letter-spacing: 0.3px;
+
+    a {
+      color: #ffffff;
+
+      &:hover {
+        color: $sidebar-accent;
+      }
+    }
+  }
+
+  .subtitle {
+    margin: 0 0 26px;
+    font-size: 13px;
+    color: $sidebar-muted;
+    font-weight: 300;
+  }
+
+  // 主导航
+  #main-nav {
+    margin-bottom: 22px;
+
+    ul.main {
+      list-style: none;
+      margin: 0 0 8px;
+      padding: 0;
+    }
+
+    li {
+      margin-bottom: 4px;
+
+      a {
+        display: block;
+        padding: 7px 12px;
+        border-radius: $radius-sm;
+        color: $sidebar-link;
+        font-size: 15px;
+        border-left: 3px solid transparent;
+        transition: background-color 0.15s ease, color 0.15s ease;
+
+        &:hover {
+          background-color: rgba(255, 255, 255, 0.08);
+          color: $sidebar-link-hover;
+          border-left-color: $sidebar-accent;
+        }
+      }
+    }
+  }
+
+  // 社交图标
+  #sub-nav {
+    margin-bottom: 24px;
+
+    .social {
+      display: flex;
+      gap: 10px;
+    }
+
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.08);
+      color: $sidebar-text;
+      transition: background-color 0.15s ease, color 0.15s ease;
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.18);
+        color: #ffffff;
+      }
+    }
+  }
+
+  // 最近文章
+  .recent-posts {
+    margin-bottom: 24px;
+
+    h3 {
+      margin: 0 0 10px;
+      padding-left: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: $sidebar-muted;
+      border-left: 3px solid $sidebar-accent;
+    }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    li {
+      margin-bottom: 7px;
+      line-height: 1.45;
+
+      a {
+        color: $sidebar-link;
+        font-size: 13px;
+
+        &:hover {
+          color: $sidebar-link-hover;
+        }
+      }
+    }
+  }
+
+  // 格言
+  .aboutme {
+    margin-top: auto;
+    padding-top: 20px;
+
+    .motto {
+      margin: 0;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: $sidebar-muted;
+      background-color: rgba(0, 0, 0, 0.22);
+      border-left: 3px solid $sidebar-accent;
+      border-radius: 0 $radius-sm $radius-sm 0;
+      font-style: italic;
+    }
+  }
+}

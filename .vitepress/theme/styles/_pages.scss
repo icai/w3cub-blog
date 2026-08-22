@@ -1,0 +1,373 @@
+// ============================================================
+// 归档 / 分类 / 标签 / 工具 页
+// ============================================================
+
+@use 'vars' as *;
+
+body.blog #content.inner {
+  // 归档
+  .archive-total {
+    color: $text-muted;
+    font-size: 14px;
+    margin: -6px 0 24px;
+  }
+
+  .archive-group {
+    margin-bottom: 28px;
+
+    .archive-year {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.5em;
+      font-weight: 700;
+      color: $accent;
+      margin: 0 0 10px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid $accent;
+
+      svg {
+        width: 22px;
+        height: 22px;
+        flex-shrink: 0;
+      }
+    }
+  }
+
+  .archive-month {
+    margin: 14px 0 6px;
+
+    h3 {
+      margin: 0 0 6px;
+      font-size: 1.05em;
+      font-weight: 600;
+      color: $heading;
+    }
+  }
+
+  .archive-list {
+    list-style: none;
+    margin: 0 0 8px;
+    padding: 0;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 6px 0;
+      border-bottom: 1px dashed $border;
+
+      svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+        color: $text-soft;
+      }
+
+      time {
+        font-size: 13px;
+        color: $text-soft;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
+      a {
+        color: $text;
+
+        &:hover {
+          color: $link;
+        }
+      }
+
+      .count {
+        color: $text-soft;
+        font-size: 13px;
+      }
+    }
+  }
+
+  // 分类/标签 列表
+  .category-list li,
+  ul.archive-list li .count {
+    color: $text-soft;
+  }
+
+  // 标签云（chips）
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      background-color: $bg-hover;
+      border: 1px solid $border;
+      border-radius: 999px;
+      font-size: 13.5px;
+      color: $text;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+      &:hover {
+        background-color: rgba(37, 99, 235, 0.08);
+        border-color: $link;
+        color: $link;
+      }
+    }
+  }
+
+  // 工具页
+  .toolbox {
+    .tool-search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+      padding: 10px 16px;
+      border: 1px solid $border;
+      border-radius: $radius;
+      background-color: $bg-soft;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+      &:focus-within {
+        border-color: $link;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      }
+
+      svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+        color: $text-soft;
+      }
+
+      input {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        outline: none;
+        background: transparent;
+        font-size: 15px;
+        color: $text;
+        font-family: inherit;
+
+        &::placeholder {
+          color: $text-soft;
+        }
+      }
+    }
+
+    .tool-empty {
+      color: $text-muted;
+      font-size: 14px;
+      padding: 12px 4px;
+    }
+
+    .tool-group {
+      margin-bottom: 32px;
+
+      .tool-group-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.25em;
+        font-weight: 700;
+        color: $heading;
+        margin: 0 0 16px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid $accent;
+
+        &::before {
+          content: '';
+          width: 5px;
+          height: 22px;
+          border-radius: 3px;
+          background: linear-gradient(180deg, $accent, $link-hover);
+        }
+      }
+
+      .tool-grid {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 14px;
+
+        li {
+          margin: 0;
+        }
+
+        .tool-card {
+          display: flex;
+          align-items: flex-start;
+          gap: 12px;
+          height: 100%;
+          padding: 14px 16px;
+          border: 1px solid $border;
+          border-radius: $radius;
+          background-color: $bg-soft;
+          text-decoration: none;
+          transition: border-color 0.15s ease, background-color 0.15s ease,
+            box-shadow 0.15s ease, transform 0.15s ease;
+
+          .tool-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            border-radius: $radius-sm;
+            background: rgba(37, 99, 235, 0.08);
+            color: $accent;
+
+            svg {
+              width: 20px;
+              height: 20px;
+            }
+          }
+
+          .tool-body {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+
+            .tool-name {
+              font-size: 14.5px;
+              font-weight: 600;
+              color: $heading;
+              line-height: 1.35;
+            }
+
+            .tool-desc {
+              font-size: 12.5px;
+              line-height: 1.5;
+              color: $text-muted;
+            }
+          }
+
+          &:hover {
+            border-color: $link;
+            background-color: #ffffff;
+            box-shadow: $shadow;
+            transform: translateY(-2px);
+
+            .tool-icon {
+              background: $accent;
+              color: #ffffff;
+            }
+
+            .tool-name {
+              color: $link;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // 演讲列表
+  .slides-total {
+    color: $text-muted;
+    font-size: 14px;
+    margin: -6px 0 24px;
+  }
+
+  .slide-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 14px;
+
+    .slide-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 18px;
+      border: 1px solid $border;
+      border-radius: $radius;
+      background-color: $bg-soft;
+      text-decoration: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease,
+        box-shadow 0.15s ease, transform 0.15s ease;
+
+      .slide-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        border-radius: $radius-sm;
+        background: rgba(37, 99, 235, 0.08);
+        color: $accent;
+
+        svg {
+          width: 22px;
+          height: 22px;
+        }
+      }
+
+      .slide-body {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+
+        .slide-title {
+          font-size: 15.5px;
+          font-weight: 600;
+          color: $heading;
+          line-height: 1.35;
+        }
+
+        .slide-desc {
+          font-size: 12.5px;
+          line-height: 1.5;
+          color: $text-muted;
+        }
+
+        .slide-meta {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 12.5px;
+          color: $text-soft;
+
+          svg {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+          }
+
+          .slide-open {
+            margin-left: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: $link;
+            font-weight: 600;
+          }
+        }
+      }
+
+      &:hover {
+        border-color: $link;
+        background-color: #ffffff;
+        box-shadow: $shadow;
+        transform: translateY(-2px);
+
+        .slide-icon {
+          background: $accent;
+          color: #ffffff;
+        }
+
+        .slide-title {
+          color: $link;
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,142 @@
+// ============================================================
+// 移动端适配：侧栏 off-canvas + 顶栏汉堡菜单 + 遮罩
+// ============================================================
+
+@use 'vars' as *;
+
+// 顶栏（移动端默认隐藏）
+body.blog .topbar {
+  display: none;
+}
+
+body.blog #sidebar-mask {
+  display: none;
+}
+
+// ===== 平板/手机：<= 1024px =====
+@media (max-width: 1024px) {
+  body.blog {
+    // 顶栏：固定吸顶，汉堡 + 标题
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      height: 54px;
+      padding: 0 16px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid $border;
+
+      .btn-bar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: $radius-sm;
+        color: $heading;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+
+        &:hover {
+          background-color: $bg-hover;
+        }
+
+        svg {
+          width: 22px;
+          height: 22px;
+        }
+      }
+
+      h1 {
+        flex: 1;
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        a {
+          color: $heading;
+        }
+      }
+
+      .me img {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: block;
+      }
+    }
+
+    // 侧栏：抽屉式滑出
+    .sidebar {
+      transform: translateX(-100%);
+      transition: transform 0.28s ease;
+      box-shadow: none;
+
+      &.open {
+        transform: translateX(0);
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    // 遮罩
+    #sidebar-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(2px);
+    }
+
+    // 主栏：占满全宽
+    .main-col {
+      margin-left: 0;
+
+      .main-col-container {
+        padding: 24px 18px 40px;
+      }
+    }
+
+    body.blog #footer.inner {
+      padding: 20px 18px 32px;
+    }
+  }
+
+  // 内容区排版微调
+  body.blog #content.inner {
+    h1.title {
+      font-size: 23px;
+    }
+
+    .entry-content {
+      font-size: 15.5px;
+    }
+  }
+}
+
+// ===== 小屏手机：<= 480px =====
+@media (max-width: 480px) {
+  body.blog #content.inner {
+    .meta {
+      gap: 6px 14px;
+      font-size: 12.5px;
+    }
+
+    #pagenavi {
+      flex-wrap: wrap;
+
+      .center {
+        order: 3;
+        width: 100%;
+        text-align: center;
+        margin-top: 4px;
+      }
+    }
+  }
+}

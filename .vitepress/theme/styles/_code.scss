@@ -1,0 +1,106 @@
+// ============================================================
+// 代码块（github-dark 现代风格）+ 行内代码
+// ============================================================
+
+@use 'vars' as *;
+
+// 行内代码
+body.blog .entry-content code:not(pre code) {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: $font-mono;
+  font-size: 0.88em;
+  background-color: $code-inline-bg;
+  color: $code-inline-text;
+}
+
+// 代码块容器（VitePress 生成的 div.language-*）
+body.blog .entry-content div[class^='language-'] {
+  position: relative;
+  margin: 1.4em 0;
+  background-color: $code-bg;
+  border: 1px solid $code-border;
+  border-radius: $radius;
+  overflow: hidden;
+
+  pre {
+    margin: 0;
+    padding: 16px 18px;
+    overflow-x: auto;
+    background-color: transparent;
+    font-family: $font-mono;
+    font-size: 14px;
+    line-height: 1.65;
+    color: $code-text;
+    tab-size: 4;
+
+    code {
+      font-family: $font-mono;
+      background: transparent;
+      color: inherit;
+    }
+  }
+
+  // 语言徽标：隐藏（保持干净）
+  span.lang {
+    display: none;
+  }
+
+  // 复制按钮：现代风格，悬停出现
+  button.copy {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: $radius-sm;
+    background-color: rgba(255, 255, 255, 0.06);
+    color: #8b949e;
+    opacity: 0;
+    transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+
+    svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    &.copied {
+      opacity: 1;
+      color: #3fb950;
+    }
+  }
+
+  &:hover button.copy {
+    opacity: 1;
+  }
+}
+
+// 无语言的纯 pre 代码块（缩进代码）
+body.blog .entry-content pre:not(.shiki) {
+  margin: 1.4em 0;
+  padding: 16px 18px;
+  background-color: $code-bg;
+  border: 1px solid $code-border;
+  border-radius: $radius;
+  overflow-x: auto;
+  font-family: $font-mono;
+  font-size: 14px;
+  line-height: 1.65;
+  color: $code-text;
+
+  code {
+    font-family: $font-mono;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+  }
+}
