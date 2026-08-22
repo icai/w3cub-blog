@@ -156,11 +156,6 @@ I believe in building tools that solve real problems. Whether it's simplifying a
 - **Email**: gidcai [at] gmail [dot] com
 - **GitHub**: [@icai](https://github.com/icai)
 
-<div style="margin: 2em 0;">
-  <iframe src="https://ghbtns.com/github-btn.html?user=icai&type=follow&count=true" frameborder="0" scrolling="0" width="170px" height="20px" class="ghbtn"></iframe>
-  &nbsp;&nbsp;
-  <iframe src="https://ghbtns.com/github-btn.html?user=icai&repo=icai.github.io&type=star&count=true" frameborder="0" scrolling="0" width="160px" height="30px" class="ghbtn"></iframe>
-</div>
 
 ## About This Blog
 
