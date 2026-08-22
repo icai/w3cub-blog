@@ -199,7 +199,8 @@ body.blog #content.inner {
       border-radius: 4px;
     }
 
-    pre {
+    // mermaid 容器（浏览器端渲染 SVG）非代码块，排除代码样式避免黑底/字体污染
+    pre:not(.mermaid) {
       background: $code-bg;
       color: $code-text;
       border: 1px solid $code-border;
@@ -229,6 +230,11 @@ body.blog #content.inner {
       border: none;
       border-top: 1px solid $border;
       margin: 1em 0;
+    }
+
+    // 幻灯片里的 Mermaid 图：限制高度避免超出舞台
+    .mermaid svg {
+      max-height: 52vh;
     }
   }
 

@@ -37,6 +37,7 @@ import { load as yamlLoad } from 'js-yaml'
 import type { Plugin } from 'vite'
 import type { PageData, SiteConfig } from 'vitepress'
 import MarkdownIt from 'markdown-it'
+import { markdownItMermaid } from './markdown-mermaid'
 import { extractStagingParam, permalinkToMdPath, permalinkUrl, type PermalinkVars } from './permalink'
 
 /* ------------------------------------------------------------------ */
@@ -106,8 +107,9 @@ export interface SlidesOptions {
 const VIRTUAL = '\0virtual:w3cub:slides'
 const VIRTUAL_ID = 'virtual:w3cub:slides'
 
-/** 幻灯片 markdown 渲染器（与博客插件一致：html / breaks / linkify） */
+/** 幻灯片 markdown 渲染器（与博客插件一致：html / breaks / linkify + mermaid 图） */
 const md = new MarkdownIt({ html: true, breaks: true, linkify: true })
+md.use(markdownItMermaid)
 
 /** 分页标签：{% slide %} / {%slide%} / {% slide_top %} / {% slide_bottom %} */
 const SLIDE_RE = /\{%-?\s*slide(?:_top|_bottom)?\s*-?%\}/gi

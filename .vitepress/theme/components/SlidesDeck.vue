@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useData } from 'vitepress'
 import {
   ArrowLeft,
@@ -11,6 +11,7 @@ import {
   Presentation,
 } from '@lucide/vue'
 import slides from 'virtual:w3cub:slides'
+import { renderMermaid } from '../mermaid'
 
 // 演讲名来自动态路由参数 page.params.name（docs/slides/[name].md 模板）
 const { page } = useData()
@@ -126,9 +127,21 @@ watch(
   },
 )
 
+// 当前页 / 总览切换后，把该页里 ```mermaid 围栏渲染成 SVG
+// （v-html 每次切换都会重建 DOM，因此要随 cur/overview 变化重新渲染；
+//  renderMermaid 幂等，已渲染的图会跳过）
+function refreshMermaid() {
+  nextTick(() => {
+    if (stage.value) renderMermaid(stage.value)
+  })
+}
+
+watch([cur, overview], refreshMermaid)
+
 onMounted(() => {
   window.addEventListener('keydown', onKey)
   document.addEventListener('fullscreenchange', onFullscreenChange)
+  refreshMermaid()
 })
 
 onBeforeUnmount(() => {

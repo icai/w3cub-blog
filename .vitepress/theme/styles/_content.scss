@@ -472,4 +472,62 @@ body.blog #content.inner {
       }
     }
   }
+
+  // Mermaid 图（```mermaid 围栏 -> 浏览器端渲染的 SVG）
+  .mermaid {
+    margin: 1.4em 0;
+    text-align: center;
+
+    // 重置 md 代码块样式可能带来的污染（黑底 / 等宽字体 / 14px 字号 / 内边距 / 滚动条）
+    padding: 0;
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    overflow: visible;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: normal;
+    color: inherit;
+
+    svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    // foreignObject 内的 HTML 文本（流程图含 <br/> 的节点 label）由 mermaid 自身排版，
+    // 需清除 md 正文样式（p/div/span/a 的边距、字号、颜色等）污染，否则文字偏大、错位换行或看不见。
+    // mermaid 生成的内联 style（white-space/line-height/max-width 等）优先级更高，不会被覆盖。
+    foreignObject div,
+    foreignObject p,
+    foreignObject span,
+    foreignObject br,
+    foreignObject a,
+    foreignObject ul,
+    foreignObject li,
+    foreignObject h1,
+    foreignObject h2,
+    foreignObject h3,
+    foreignObject h4,
+    foreignObject h5,
+    foreignObject h6 {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+      color: inherit;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    &.mermaid-error {
+      color: #c0392b;
+      font-size: 13px;
+      white-space: pre-wrap;
+      text-align: left;
+    }
+  }
 }

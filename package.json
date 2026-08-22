@@ -25,6 +25,7 @@
   "license": "MIT",
   "dependencies": {
     "@lucide/vue": "^1.33.0",
+    "mermaid": "^11.17.0",
     "sass": "^1.103.1",
     "vitepress": "^1.6.4"
   },

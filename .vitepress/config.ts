@@ -3,6 +3,7 @@ import { createW3cubBlog } from '../plugins/w3cub-blog'
 import { createHtmlPages } from '../plugins/html-pages'
 import { createSlides } from '../plugins/slides'
 import { markdownTocPlugin } from '../plugins/markdown-toc'
+import { markdownItMermaid } from '../plugins/markdown-mermaid'
 
 // 初始化博客插件：扫描 docs/_posts，按 permalink 生成文章 URL（默认 /blog/:year/:month/:day/:title/）
 // 标签/分类详情页（/blog/tags|categories/<slug>/）与分页（/posts/<n>/）为有规律的数据驱动页面，
@@ -150,8 +151,10 @@ export default defineConfig({
     breaks: true,
     theme: 'github-dark',
     // 支持正文中的 [TOC] 段落 -> 自动生成目录（对齐旧站 rdiscount generate_toc）
+    // 支持 ```mermaid 围栏 -> 浏览器端渲染 Mermaid 图（theme/mermaid.ts）
     config: (md) => {
       md.use(markdownTocPlugin)
+      md.use(markdownItMermaid)
     },
   },
 

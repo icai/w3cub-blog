@@ -30,25 +30,41 @@ function escapeHtml(s: string): string {
     .replace(/"/g, '&quot;')
 }
 
+/** TOC 树节点 */
+interface TocNode {
+  text: string
+  id?: string
+  children: TocNode[]
+}
+
+/** 将拍平的标题序列按层级构建为嵌套树 */
+function buildTocTree(headings: TocHeading[]): TocNode[] {
+  const root: TocNode[] = []
+  const stack: { level: number; node: TocNode }[] = []
+  for (const h of headings) {
+    const node: TocNode = { text: h.text, id: h.id, children: [] }
+    while (stack.length && stack[stack.length - 1].level >= h.level) stack.pop()
+    if (stack.length) stack[stack.length - 1].node.children.push(node)
+    else root.push(node)
+    stack.push({ level: h.level, node })
+  }
+  return root
+}
+
+/** 递归渲染嵌套 TOC（<ul><li> 结构严格配平，避免非法结束标签） */
+function renderTocNodes(nodes: TocNode[]): string {
+  if (!nodes.length) return ''
+  let html = '<ul>'
+  for (const n of nodes) {
+    const anchor = n.id ? `<a href="#${n.id}">${escapeHtml(n.text)}</a>` : escapeHtml(n.text)
+    html += `<li>${anchor}${renderTocNodes(n.children)}</li>`
+  }
+  return html + '</ul>'
+}
+
 function renderToc(headings: TocHeading[]): string {
   if (!headings.length) return ''
-  let html = '<div class="toc">'
-  let lastLevel = 0
-  for (const h of headings) {
-    const level = h.level
-    if (level > lastLevel) {
-      html += '<ul>'
-    } else {
-      html += '</li>'
-      for (let i = level; i < lastLevel; i++) html += '</ul></li>'
-    }
-    const anchor = h.id ? `<a href="#${h.id}">${escapeHtml(h.text)}</a>` : escapeHtml(h.text)
-    html += `<li>${anchor}`
-    lastLevel = level
-  }
-  for (let i = 0; i < lastLevel; i++) html += '</li></ul>'
-  html += '</div>'
-  return html
+  return `<div class="toc">${renderTocNodes(buildTocTree(headings))}</div>`
 }
 
 export function markdownTocPlugin(md: W3cubMarkdownIt): void {
@@ -64,7 +80,12 @@ export function markdownTocPlugin(md: W3cubMarkdownIt): void {
       const inline = tokens[i + 1]
       let text = ''
       if (inline && inline.type === 'inline') {
-        text = (inline.children ?? []).map((c: any) => c.content ?? '').join('')
+        // 去掉 VitePress heading anchor 注入的零宽空格（&ZeroWidthSpace; / \u200B）
+        text = (inline.children ?? [])
+          .map((c: any) => c.content ?? '')
+          .join('')
+          .replace(/&ZeroWidthSpace;/g, '')
+          .replace(/\u200B/g, '')
       }
       const idAttr = (t.attrs ?? []).find(([k]: [string, unknown]) => k === 'id')
       const id = idAttr ? String(idAttr[1]) : undefined

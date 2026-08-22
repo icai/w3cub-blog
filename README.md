@@ -1,128 +1,172 @@
 # W3cub Blog
 
-Terry Cai 的个人技术博客（VitePress 重构版）。从旧 Jekyll/Octopress 站迁移而来，保留了原 URL 结构与 greyshade 主题风格，并针对现代前端做了渐进式增强。
+**Read this in: [English](README.md) · [简体中文](README.zh-CN.md)**
 
-在线地址：https://blog.w3cub.com
+Terry Cai's personal technical blog, rebuilt on [VitePress](https://vitepress.dev/).
+Migrated from the legacy Jekyll/Octopress site — the original URL structure and
+the greyshade theme are preserved, with progressive modern-frontend enhancements.
 
-仓库：
-- 新站源码（本仓库）：https://github.com/icai/w3cub-blog
-- 旧站源码（Jekyll 版）：https://github.com/icai/icai.github.io
+Live site: https://blog.w3cub.com
 
-## 技术栈
+Repositories:
+
+- New site source (this repo): https://github.com/icai/w3cub-blog
+- Legacy site source (Jekyll): https://github.com/icai/icai.github.io
+
+## Tech Stack
 
 - [VitePress](https://vitepress.dev/) 1.6 + Vue 3
 - TypeScript
-- Sass（Dart Sass modern-compiler）
-- Lucide 图标
-- MathJax 3（`$$` / `\(...\)` 数学公式）
-- Shiki（github-dark 代码高亮）
+- Sass (Dart Sass modern-compiler)
+- Lucide icons
+- MathJax 3 (`$$` / `\(...\)` math)
+- Shiki (github-dark code highlighting)
+- [Mermaid](https://mermaid.js.org/) 11 (diagrams in Markdown — posts & slides)
 
-## 快速开始
+## Quick Start
 
-要求 Node.js 22+ 与 pnpm。
+Requires Node.js 22+ and pnpm.
 
 ```bash
 pnpm install
-pnpm dev        # 本地开发，默认 http://localhost:5173
-pnpm build      # 生产构建，输出到 dist/
-pnpm preview    # 本地预览构建产物
-pnpm typecheck  # TypeScript 类型检查
+pnpm dev        # local dev, default http://localhost:5173
+pnpm build      # production build → dist/
+pnpm preview    # preview the build output
+pnpm typecheck  # TypeScript type check
 ```
 
-## 目录结构
+## Directory Structure
 
 ```
-├── .github/workflows/deploy.yml  # GitHub Actions 自动部署
+├── .github/workflows/deploy.yml  # GitHub Actions auto-deploy
+├── architecture/                 # Project-level architecture docs (Mermaid diagrams)
 ├── .vitepress/
-│   ├── config.ts                 # VitePress 主配置（含插件注册、MathJax/GA/Disqus）
+│   ├── config.ts                 # Main VitePress config (plugins, MathJax/GA/Disqus, Mermaid)
 │   └── theme/
-│       ├── Layout.vue            # 自定义布局（greyshade 左栏 + 右内容）
-│       ├── index.ts              # 主题入口
+│       ├── Layout.vue            # Custom layout (greyshade sidebar + content)
+│       ├── mermaid.ts            # Client-side Mermaid renderer
+│       ├── index.ts              # Theme entry
 │       ├── components/           # BlogIndex / TaxonomyPage / ShareButtons / SlidesDeck ...
-│       └── styles/               # Sass 模块化样式（_vars/_layout/_sidebar/_content ...）
+│       └── styles/               # Modular Sass (_vars/_layout/_sidebar/_content ...)
 ├── docs/
-│   ├── _posts/                   # 博客文章源（YYYY-MM-DD-slug.md）
-│   ├── _slides/                  # 幻灯片源（{% slide %} 分页）
-│   ├── blog/                     # 标签/分类详情页 stub（插件自动生成）
-│   ├── posts/                    # 分页 stub（插件自动生成）
-│   ├── slides/                   # 幻灯片页面 stub（插件自动生成）
-│   └── public/                   # 静态资源（图片、脚本、旧工具页 HTML 等）
-├── plugins/                      # VitePress/Vite 插件
-│   ├── w3cub-blog.ts             # 博客内容插件（扫描/分页/归档/atom/sitemap）
-│   ├── html-pages.ts             # 外部 HTML 页数据源（/tools/ 工具页）
-│   ├── slides.ts                 # 幻灯片解析插件
-│   ├── markdown-toc.ts           # [TOC] -> 目录 的 markdown-it 插件
-│   └── site-config.ts            # 站点全局配置（标题/社交/分享开关/格言...）
-├── deploy.sh                     # 本地一键构建并推送 gh-pages
-└── dist/                          # 构建产物（git 忽略）
+│   ├── _posts/                   # Blog post sources (YYYY-MM-DD-slug.md)
+│   ├── _slides/                  # Slide sources ({% slide %} delimiters)
+│   ├── blog/                     # Tag/category stubs (auto-generated)
+│   ├── posts/                    # Pagination stubs (auto-generated)
+│   ├── slides/                   # Slide page stubs (auto-generated)
+│   └── public/                   # Static assets (images, scripts, legacy tool HTML)
+├── plugins/                      # VitePress/Vite plugins
+│   ├── w3cub-blog.ts             # Blog content plugin (scan/paginate/archive/atom/sitemap)
+│   ├── html-pages.ts             # External HTML data source (/tools/ pages)
+│   ├── slides.ts                 # Slide parsing plugin
+│   ├── permalink.ts              # Shared Jekyll-style permalink engine
+│   ├── markdown-toc.ts           # markdown-it plugin: [TOC] → table of contents
+│   ├── markdown-mermaid.ts       # markdown-it plugin: ```mermaid → diagram
+│   └── site-config.ts            # Site-wide config (title/social/share/mottos ...)
+├── deploy.sh                     # One-click local build + push to gh-pages
+└── dist/                          # Build output (git-ignored)
 ```
 
-## 内容管理
+> **Architecture**: see the [`architecture/`](architecture/README.md) directory
+> for component breakdown, data flow and roadmap.
 
-### 写文章
+## Content Management
 
-在 `docs/_posts/` 新建 `YYYY-MM-DD-slug.md`，frontmatter 支持：
+### Writing a Post
+
+Create `YYYY-MM-DD-slug.md` under `docs/_posts/`. Supported frontmatter:
 
 ```yaml
 ---
 layout: post
-title: "文章标题"
+title: "Post title"
 date: 2026-08-22
 categories: [macos, tools]
 tags: [swift, nuezip]
 comments: true
-statement: true          # 底部显示 CC BY-NC-ND 版权声明
-translate: true          # 标题旁显示 [译] 徽章
-originaltitle: "原文标题"  # 翻译文章原文标题（配合 translate）
-originalurl: "https://..." # 翻译文章原文链接（配合 translate）
+statement: true          # show CC BY-NC-ND notice at the bottom
+translate: true          # show [译] badge next to the title
+originaltitle: "Original title"  # for translated posts
+originalurl: "https://..."       # link to the original article
 ---
 ```
 
-- 摘要：正文中插入 `<!--more-->` 分隔摘要，列表页显示 "Read on →" 链接。
-- 目录：正文中独立一行写 `[TOC]`，自动生成本文目录。
-- 数学公式：`$$...$$`（块级）或 `\(...\)`（行内）。
-- 文章自动映射到原 URL：`/blog/YYYY/MM/DD/slug/`。
+- **Excerpt**: insert `<!--more-->` in the body to split the excerpt; list pages
+  show a "Read on →" link.
+- **TOC**: put `[TOC]` on its own line to auto-generate a table of contents.
+- **Math**: `$$...$$` (block) or `\(...\)` (inline).
+- **URL**: posts automatically map to `/blog/YYYY/MM/DD/slug/` (configurable).
 
-### 标签 / 分类
+### Mermaid Diagrams
 
-`w3cub-blog` 插件自动扫描文章 frontmatter，生成 `/blog/tags/<slug>/` 与 `/blog/categories/<slug>/` 详情页、标签云、归档页与分页，无需手工维护 stub。每个标签/分类还会生成独立的 `atom.xml` 订阅。
+Any code block tagged with the `mermaid` language is rendered as a diagram, in
+both **posts and slides**:
 
-### 幻灯片
+````markdown
+```mermaid
+flowchart LR
+  A[Start] --> B{Ready?}
+  B -->|Yes| C[Ship it]
+  B -->|No| D[Keep going]
+```
+````
 
-在 `docs/_slides/` 写 Markdown，用 `{% slide %}` 分隔每一页，访问 `/slides/<name>/` 以 PPT 形式播放。
+Supported diagram types: `flowchart`, `sequenceDiagram`, `classDiagram`,
+`stateDiagram-v2`, `gantt`, `pie`, `erDiagram`, `mindmap`, `timeline` and more.
+Diagrams are rendered **client-side** by the theme (`theme/mermaid.ts`), so the
+build output stays static — no server-side rendering needed. See
+[architecture/data-flow.md](architecture/data-flow.md) for the rendering flow.
 
-### 工具页
+### Tags / Categories
 
-`/tools/` 下的工具页数据源是 `docs/_tools/` 下的 HTML 文件（旧站 Jekyll frontmatter 格式，可从 `W3CUB_TOOLS_DIR` 环境变量覆盖目录）。`html-pages` 插件解析这些 HTML，保留原站内联样式与脚本，并在构建时**自动生成** `docs/tools/<name>/index.md` 页面 stub（含 jQuery 手册子页 `docs/tools/jquery/<name>/`），数据源增删改后无需手动维护 md 文件夹；删除数据源时对应 stub 会自动清理。个别工具通过 `componentTools` 配置改用专用 Vue 组件渲染（如 `keycode` → `KeyCodeTool`）。
+The `w3cub-blog` plugin scans post frontmatter and generates
+`/blog/tags/<slug>/` and `/blog/categories/<slug>/` pages, a tag cloud, archives
+and pagination automatically. Each tag/category also gets its own `atom.xml`.
 
-## 站点配置
+### Slides
 
-全局配置集中在 [plugins/site-config.ts](plugins/site-config.ts)：
+Write Markdown under `docs/_slides/`, separate pages with `{% slide %}`, and
+view them as a PPT at `/slides/<name>/`. Mermaid diagrams work inside slides too.
 
-- 站点标题/副标题/作者/头像/格言池
-- 侧栏导航、社交图标
-- Disqus shortname、Google Analytics ID、站点 URL
-- 分享按钮开关（微博/QQ/微信/Facebook/Twitter/Reddit/LinkedIn/Telegram/Pinterest/Email）
+### Tool Pages
 
-组件通过 `virtual:w3cub:site` 虚拟模块读取，避免硬编码。
+Tool pages under `/tools/` are driven by HTML sources in `docs/_tools/`
+(legacy Jekyll frontmatter format; the directory can be overridden via the
+`W3CUB_TOOLS_DIR` env var). The `html-pages` plugin parses these HTML files,
+keeps their inline styles/scripts, and **auto-generates** the page stubs
+(`docs/tools/<name>/index.md`, including jQuery manual subpages). Stubs are
+auto-cleaned when their data source is removed. Selected tools are mapped to
+dedicated Vue components via `componentTools` (e.g. `keycode` → `KeyCodeTool`).
 
-## 部署
+## Site Configuration
 
-### GitHub Actions（推荐）
+Global configuration lives in [plugins/site-config.ts](plugins/site-config.ts):
 
-推送到 `main` 分支即自动构建并部署到 `gh-pages` 分支（GitHub Pages）：
+- Site title/subtitle/author/avatar/motto pool
+- Sidebar navigation, social icons
+- Disqus shortname, Google Analytics ID, site URL
+- Share button toggles (Weibo/QQ/WeChat/Facebook/Twitter/Reddit/LinkedIn/Telegram/Pinterest/Email)
 
-- 构建命令 `pnpm build`，产物目录 `dist/`
-- 自动写入 `CNAME`（`blog.w3cub.com`）支持自定义域名
-- 需在仓库 Settings → Pages 将来源设为 `gh-pages` 分支
+Components read it through the `virtual:w3cub:site` virtual module — nothing is
+hardcoded.
 
-### 本地脚本
+## Deployment
+
+### GitHub Actions (recommended)
+
+Pushing to `main` auto-builds and deploys to the `gh-pages` branch (GitHub Pages):
+
+- Build command `pnpm build`, output `dist/`
+- Writes `CNAME` (`blog.w3cub.com`) for the custom domain
+- Set Settings → Pages source to the `gh-pages` branch
+
+### Local script
 
 ```bash
 ./deploy.sh
 ```
 
-本地构建并直接推送 `gh-pages` 分支，用于手动/无 CI 场景。
+Builds locally and pushes the `gh-pages` branch directly, for manual / no-CI use.
 
 ## License
 

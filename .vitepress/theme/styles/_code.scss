@@ -85,7 +85,8 @@ body.blog .entry-content div[class^='language-'] {
 }
 
 // 无语言的纯 pre 代码块（缩进代码）
-body.blog .entry-content pre:not(.shiki) {
+// .mermaid 是浏览器端渲染为 SVG 的容器，不是代码块，须排除避免黑色背景/字体污染
+body.blog .entry-content pre:not(.shiki):not(.mermaid) {
   margin: 1.4em 0;
   padding: 16px 18px;
   background-color: $code-bg;

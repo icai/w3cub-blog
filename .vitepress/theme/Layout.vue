@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vitepress'
 import { Calendar, FolderOpen, Tags, MessageSquare, Menu, Rss } from '@lucide/vue'
 import PostComments from './components/PostComments.vue'
 import ShareButtons from './components/ShareButtons.vue'
+import { renderMermaid } from './mermaid'
 import posts from 'virtual:w3cub:posts'
 import site from 'virtual:w3cub:site'
 import tagsData from 'virtual:w3cub:tags'
@@ -46,9 +47,12 @@ const motto = site.mottos[Math.floor(Math.random() * site.mottos.length)]
 
 onMounted(() => {
   document.body.classList.add('blog')
+  renderMermaid()
 })
 
-// SPA 路由切换后：关闭移动端抽屉 + 刷新 Disqus 评论数 + 重新排版 MathJax
+// SPA 路由切换后：关闭移动端抽屉 + 刷新 Disqus 评论数 + 重新排版 MathJax + 渲染 Mermaid
+// 新页面的 markdown 内容为异步加载，nextTick 后可能尚未挂载，故再以 setTimeout 兜底
+// （renderMermaid 幂等：已渲染的图会跳过，多调用无害）
 watch(
   () => route.path,
   () => {
@@ -56,6 +60,8 @@ watch(
     const w = window as any
     w.DISQUSWIDGETS?.getCount()
     w.MathJax?.typesetPromise?.()
+    nextTick(renderMermaid)
+    setTimeout(renderMermaid, 120)
   }
 )
 </script>
