@@ -4,6 +4,10 @@ Terry Cai 的个人技术博客（VitePress 重构版）。从旧 Jekyll/Octopre
 
 在线地址：https://blog.w3cub.com
 
+仓库：
+- 新站源码（本仓库）：https://github.com/icai/w3cub-blog
+- 旧站源码（Jekyll 版）：https://github.com/icai/icai.github.io
+
 ## 技术栈
 
 - [VitePress](https://vitepress.dev/) 1.6 + Vue 3
