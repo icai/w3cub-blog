@@ -2,10 +2,10 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
 
   <title><![CDATA[file management - W3cub Blog]]></title>
-  <link href="http://blog.w3cub.com/blog/tags/file-management/atom.xml" rel="self"/>
-  <link href="http://blog.w3cub.com/"/>
-  <updated>2026-08-23T05:26:25.197Z</updated>
-  <id>http://blog.w3cub.com/</id>
+  <link href="https://blog.w3cub.com/blog/tags/file-management/atom.xml" rel="self"/>
+  <link href="https://blog.w3cub.com/"/>
+  <updated>2026-08-23T16:41:37.181Z</updated>
+  <id>https://blog.w3cub.com/</id>
   <author>
     <name><![CDATA[Terry Cai]]></name>
   </author>
@@ -13,9 +13,9 @@
 
   <entry>
     <title type="html"><![CDATA[NueZip vs Keka, The Unarchiver &amp; BetterZip: Why I Built Another Mac Archive App]]></title>
-    <link href="http://blog.w3cub.com/blog/2026/08/22/nuezip-vs-keka-the-unarchiver-betterzip-why-i-built-another-mac-archive-app/"/>
+    <link href="https://blog.w3cub.com/blog/2026/08/22/nuezip-vs-keka-the-unarchiver-betterzip-why-i-built-another-mac-archive-app/"/>
     <updated>2026-08-22T10:00:00+08:00</updated>
-    <id>http://blog.w3cub.com/blog/2026/08/22/nuezip-vs-keka-the-unarchiver-betterzip-why-i-built-another-mac-archive-app/</id>
+    <id>https://blog.w3cub.com/blog/2026/08/22/nuezip-vs-keka-the-unarchiver-betterzip-why-i-built-another-mac-archive-app/</id>
 <content type="html"><![CDATA[&lt;p&gt;&lt;strong&gt;📱 &lt;a href=&quot;https://apps.apple.com/app/id6785846417&quot;&gt;Download NueZip on App Store&lt;/a&gt; | 🌐 &lt;a href=&quot;https://nuezip.w3cub.com/&quot;&gt;Official Website&lt;/a&gt;&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;&lt;a href=&quot;https://apps.apple.com/app/id6785846417&quot;&gt;Download NueZip on the App Store →&lt;/a&gt;&lt;/strong&gt; | &lt;strong&gt;&lt;a href=&quot;https://nuezip.w3cub.com/&quot;&gt;Visit Official Website →&lt;/a&gt;&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;If you're looking for an archive utility for Mac, you've probably already heard of Keka, The Unarchiver, or BetterZip.&lt;/p&gt;

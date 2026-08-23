@@ -2,10 +2,10 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
 
   <title><![CDATA[octopress - W3cub Blog]]></title>
-  <link href="http://blog.w3cub.com/blog/categories/octopress/atom.xml" rel="self"/>
-  <link href="http://blog.w3cub.com/"/>
-  <updated>2026-08-23T05:26:25.200Z</updated>
-  <id>http://blog.w3cub.com/</id>
+  <link href="https://blog.w3cub.com/blog/categories/octopress/atom.xml" rel="self"/>
+  <link href="https://blog.w3cub.com/"/>
+  <updated>2026-08-23T16:41:37.185Z</updated>
+  <id>https://blog.w3cub.com/</id>
   <author>
     <name><![CDATA[Terry Cai]]></name>
   </author>
@@ -13,9 +13,9 @@
 
   <entry>
     <title type="html"><![CDATA[octopress configuration]]></title>
-    <link href="http://blog.w3cub.com/blog/2015/06/20/octopress-config/"/>
+    <link href="https://blog.w3cub.com/blog/2015/06/20/octopress-config/"/>
     <updated>2015-06-20T23:16:31+08:00</updated>
-    <id>http://blog.w3cub.com/blog/2015/06/20/octopress-config/</id>
+    <id>https://blog.w3cub.com/blog/2015/06/20/octopress-config/</id>
 <content type="html"><![CDATA[&lt;h2&gt;前言&lt;/h2&gt;
 &lt;p&gt;假如想省钱，只是写写博客而已。免去服务器麻烦。推荐你用octopress，可以肯定的，没有wordpress 那么多功能。octopress 是基于 jekyll 的 静态化博客，可以在github pages 和 gitcafe 等上运行。下面我们来部署一下 我们的&lt;code&gt;A blogging framework for hackers.&lt;/code&gt; 博客。&lt;/p&gt;
 ]]></content>

@@ -2,10 +2,10 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
 
   <title><![CDATA[jekyll - W3cub Blog]]></title>
-  <link href="http://blog.w3cub.com/blog/categories/jekyll/atom.xml" rel="self"/>
-  <link href="http://blog.w3cub.com/"/>
-  <updated>2026-08-23T05:26:25.199Z</updated>
-  <id>http://blog.w3cub.com/</id>
+  <link href="https://blog.w3cub.com/blog/categories/jekyll/atom.xml" rel="self"/>
+  <link href="https://blog.w3cub.com/"/>
+  <updated>2026-08-23T16:41:37.184Z</updated>
+  <id>https://blog.w3cub.com/</id>
   <author>
     <name><![CDATA[Terry Cai]]></name>
   </author>
@@ -13,9 +13,9 @@
 
   <entry>
     <title type="html"><![CDATA[Blog Upgrade from Octopress 2.x to Jekyll 3.x]]></title>
-    <link href="http://blog.w3cub.com/blog/2016/05/25/blog-upgrade-from-octopress-2-dot-x-to-jekyll-3-dot-x/"/>
+    <link href="https://blog.w3cub.com/blog/2016/05/25/blog-upgrade-from-octopress-2-dot-x-to-jekyll-3-dot-x/"/>
     <updated>2016-05-25T08:06:09+08:00</updated>
-    <id>http://blog.w3cub.com/blog/2016/05/25/blog-upgrade-from-octopress-2-dot-x-to-jekyll-3-dot-x/</id>
+    <id>https://blog.w3cub.com/blog/2016/05/25/blog-upgrade-from-octopress-2-dot-x-to-jekyll-3-dot-x/</id>
 <content type="html"><![CDATA[&lt;p&gt;Good news, my blog had Upgrade from Octopress 2.x to Jekyll 3.x. It is not difficult to do this, if you follow me step by step.&lt;/p&gt;
 &lt;p&gt;As you know, Octopress 2.x is based on Jekyll 2.x. so &amp;quot;Upgrade from Octopress 2.x to Jekyll 3.x&amp;quot; mean that upgrading Jekyll 2.x to Jekyll 3.x.&lt;/p&gt;
 ]]></content>

@@ -2,10 +2,10 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
 
   <title><![CDATA[groupby - W3cub Blog]]></title>
-  <link href="http://blog.w3cub.com/blog/tags/groupby/atom.xml" rel="self"/>
-  <link href="http://blog.w3cub.com/"/>
-  <updated>2026-08-23T05:26:25.197Z</updated>
-  <id>http://blog.w3cub.com/</id>
+  <link href="https://blog.w3cub.com/blog/tags/groupby/atom.xml" rel="self"/>
+  <link href="https://blog.w3cub.com/"/>
+  <updated>2026-08-23T16:41:37.181Z</updated>
+  <id>https://blog.w3cub.com/</id>
   <author>
     <name><![CDATA[Terry Cai]]></name>
   </author>
@@ -13,9 +13,9 @@
 
   <entry>
     <title type="html"><![CDATA[group_concat scences to be used]]></title>
-    <link href="http://blog.w3cub.com/blog/2020/03/13/group-concat-scences-to-be-used/"/>
+    <link href="https://blog.w3cub.com/blog/2020/03/13/group-concat-scences-to-be-used/"/>
     <updated>2020-03-13T15:44:47+08:00</updated>
-    <id>http://blog.w3cub.com/blog/2020/03/13/group-concat-scences-to-be-used/</id>
+    <id>https://blog.w3cub.com/blog/2020/03/13/group-concat-scences-to-be-used/</id>
 <content type="html"><![CDATA[&lt;p&gt;group_concat 只能与groupby连用，分组查询常用场景&lt;/p&gt;
 &lt;p&gt;场景一：&lt;/p&gt;
 &lt;p&gt;用户角色关系， 用户表，角色表，用户角色表。 用户可以拥有多个角色。查询所有用户并附带出他们所属的角色。&lt;/p&gt;

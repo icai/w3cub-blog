@@ -2,10 +2,10 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
 
   <title><![CDATA[Docker - W3cub Blog]]></title>
-  <link href="http://blog.w3cub.com/blog/tags/docker/atom.xml" rel="self"/>
-  <link href="http://blog.w3cub.com/"/>
-  <updated>2026-08-23T05:26:25.196Z</updated>
-  <id>http://blog.w3cub.com/</id>
+  <link href="https://blog.w3cub.com/blog/tags/docker/atom.xml" rel="self"/>
+  <link href="https://blog.w3cub.com/"/>
+  <updated>2026-08-23T16:41:37.181Z</updated>
+  <id>https://blog.w3cub.com/</id>
   <author>
     <name><![CDATA[Terry Cai]]></name>
   </author>
@@ -13,9 +13,9 @@
 
   <entry>
     <title type="html"><![CDATA[Docker Compose入门]]></title>
-    <link href="http://blog.w3cub.com/blog/2018/12/23/docker-compose-gettingstarted/"/>
+    <link href="https://blog.w3cub.com/blog/2018/12/23/docker-compose-gettingstarted/"/>
     <updated>2018-12-23T13:48:43+08:00</updated>
-    <id>http://blog.w3cub.com/blog/2018/12/23/docker-compose-gettingstarted/</id>
+    <id>https://blog.w3cub.com/blog/2018/12/23/docker-compose-gettingstarted/</id>
 <content type="html"><![CDATA[&lt;p&gt;预计阅读时间：10分钟&lt;/p&gt;
 &lt;p&gt;在此页面上，您将构建一个在Docker Compose上运行的简单Python Web应用程序。该应用程序使用Flask框架并在Redis中维护一个命中计数器。虽然该示例使用Python，但即使您不熟悉它，此处演示的概念也应该是可以理解的。&lt;/p&gt;
 &lt;h2&gt;预先准备&lt;/h2&gt;

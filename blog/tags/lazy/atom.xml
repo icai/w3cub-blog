@@ -2,10 +2,10 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
 
   <title><![CDATA[lazy - W3cub Blog]]></title>
-  <link href="http://blog.w3cub.com/blog/tags/lazy/atom.xml" rel="self"/>
-  <link href="http://blog.w3cub.com/"/>
-  <updated>2026-08-23T05:26:25.197Z</updated>
-  <id>http://blog.w3cub.com/</id>
+  <link href="https://blog.w3cub.com/blog/tags/lazy/atom.xml" rel="self"/>
+  <link href="https://blog.w3cub.com/"/>
+  <updated>2026-08-23T16:41:37.182Z</updated>
+  <id>https://blog.w3cub.com/</id>
   <author>
     <name><![CDATA[Terry Cai]]></name>
   </author>
@@ -13,9 +13,9 @@
 
   <entry>
     <title type="html"><![CDATA[模糊匹配查询正则表达式探究]]></title>
-    <link href="http://blog.w3cub.com/blog/2015/07/15/fuzzy-scoring-regex-mayhem-zh/"/>
+    <link href="https://blog.w3cub.com/blog/2015/07/15/fuzzy-scoring-regex-mayhem-zh/"/>
     <updated>2015-07-15T22:09:43+08:00</updated>
-    <id>http://blog.w3cub.com/blog/2015/07/15/fuzzy-scoring-regex-mayhem-zh/</id>
+    <id>https://blog.w3cub.com/blog/2015/07/15/fuzzy-scoring-regex-mayhem-zh/</id>
 <content type="html"><![CDATA[&lt;p&gt;Autocompletion is never an entirely solved problem. Can anyone really say what on earth a user typing &amp;quot;uni&amp;quot; into a country input field actually intends to select? It could match any of these:&lt;/p&gt;
 &lt;p&gt;自动完成一直都是一个没完没了的问题。谁能准确地说出当一个地球人在一个国家输入框输入“uni”打算选什么？可能会出现以下情况：&lt;/p&gt;
 &lt;ul&gt;

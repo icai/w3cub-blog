@@ -2,10 +2,10 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
 
   <title><![CDATA[nginx - W3cub Blog]]></title>
-  <link href="http://blog.w3cub.com/blog/categories/nginx/atom.xml" rel="self"/>
-  <link href="http://blog.w3cub.com/"/>
-  <updated>2026-08-23T05:26:25.200Z</updated>
-  <id>http://blog.w3cub.com/</id>
+  <link href="https://blog.w3cub.com/blog/categories/nginx/atom.xml" rel="self"/>
+  <link href="https://blog.w3cub.com/"/>
+  <updated>2026-08-23T16:41:37.184Z</updated>
+  <id>https://blog.w3cub.com/</id>
   <author>
     <name><![CDATA[Terry Cai]]></name>
   </author>
@@ -13,9 +13,9 @@
 
   <entry>
     <title type="html"><![CDATA[Complete NGINX Cookbook notes]]></title>
-    <link href="http://blog.w3cub.com/blog/2018/09/19/complete-nginx-cookbook-notes/"/>
+    <link href="https://blog.w3cub.com/blog/2018/09/19/complete-nginx-cookbook-notes/"/>
     <updated>2018-09-19T12:51:43+08:00</updated>
-    <id>http://blog.w3cub.com/blog/2018/09/19/complete-nginx-cookbook-notes/</id>
+    <id>https://blog.w3cub.com/blog/2018/09/19/complete-nginx-cookbook-notes/</id>
 <content type="html"><![CDATA[&lt;p&gt;Complete NGINX Cookbook 首先这本说是可以免费下载的。&lt;/p&gt;
 &lt;p&gt;&lt;a href=&quot;https://www.nginx.com/resources/library/complete-nginx-cookbook/&quot;&gt;https://www.nginx.com/resources/library/complete-nginx-cookbook/&lt;/a&gt;&lt;/p&gt;
 &lt;p&gt;正题&lt;/p&gt;

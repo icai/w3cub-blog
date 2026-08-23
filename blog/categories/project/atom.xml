@@ -2,10 +2,10 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
 
   <title><![CDATA[project - W3cub Blog]]></title>
-  <link href="http://blog.w3cub.com/blog/categories/project/atom.xml" rel="self"/>
-  <link href="http://blog.w3cub.com/"/>
-  <updated>2026-08-23T05:26:25.200Z</updated>
-  <id>http://blog.w3cub.com/</id>
+  <link href="https://blog.w3cub.com/blog/categories/project/atom.xml" rel="self"/>
+  <link href="https://blog.w3cub.com/"/>
+  <updated>2026-08-23T16:41:37.185Z</updated>
+  <id>https://blog.w3cub.com/</id>
   <author>
     <name><![CDATA[Terry Cai]]></name>
   </author>
@@ -13,18 +13,18 @@
 
   <entry>
     <title type="html"><![CDATA[你好2017]]></title>
-    <link href="http://blog.w3cub.com/blog/2017/01/02/hello-2017/"/>
+    <link href="https://blog.w3cub.com/blog/2017/01/02/hello-2017/"/>
     <updated>2017-01-02T16:27:08+08:00</updated>
-    <id>http://blog.w3cub.com/blog/2017/01/02/hello-2017/</id>
+    <id>https://blog.w3cub.com/blog/2017/01/02/hello-2017/</id>
 <content type="html"><![CDATA[&lt;p&gt;2017年，起床的第一天，朋友圈里面的都是困难群众。谢谢主席关心的调侃。&lt;/p&gt;
 &lt;p&gt;2016的计划完成了多少，小目标还是有的，天马行空的就别谈了。该写的写了，头脑发热能折腾到2,3点。&lt;/p&gt;
 ]]></content>
   </entry>
   <entry>
     <title type="html"><![CDATA[多彩知乎发布啦]]></title>
-    <link href="http://blog.w3cub.com/blog/2016/07/25/cozhihu-release/"/>
+    <link href="https://blog.w3cub.com/blog/2016/07/25/cozhihu-release/"/>
     <updated>2016-07-25T22:10:46+08:00</updated>
-    <id>http://blog.w3cub.com/blog/2016/07/25/cozhihu-release/</id>
+    <id>https://blog.w3cub.com/blog/2016/07/25/cozhihu-release/</id>
 <content type="html"><![CDATA[&lt;p&gt;cozhihu(多彩知乎)发布啦！&lt;/p&gt;
 &lt;blockquote&gt;
 &lt;p&gt;cozhihu是一款知乎皮肤chrome扩展应用。&lt;/p&gt;
@@ -34,9 +34,9 @@
   </entry>
   <entry>
     <title type="html"><![CDATA[docs w3cub is on]]></title>
-    <link href="http://blog.w3cub.com/blog/2015/12/08/docs-w3cub-release/"/>
+    <link href="https://blog.w3cub.com/blog/2015/12/08/docs-w3cub-release/"/>
     <updated>2015-12-08T22:23:26+08:00</updated>
-    <id>http://blog.w3cub.com/blog/2015/12/08/docs-w3cub-release/</id>
+    <id>https://blog.w3cub.com/blog/2015/12/08/docs-w3cub-release/</id>
 <content type="html"><![CDATA[&lt;h2&gt;Preface&lt;/h2&gt;
 &lt;p&gt;&lt;a href=&quot;http://docs.w3cub.com/&quot;&gt;docs.w3cub&lt;/a&gt; project is based on &lt;a href=&quot;https://github.com/Thibaut/devdocs&quot;&gt;open source&lt;/a&gt;&lt;iframe class=&quot;github-btn&quot; src=&quot;https://ghbtns.com/github-btn.html?user=Thibaut&amp;amp;repo=devdocs&amp;amp;type=star&amp;amp;count=true&quot; allowtransparency=&quot;true&quot; frameborder=&quot;0&quot; scrolling=&quot;0&quot; width=&quot;100&quot; height=&quot;20&quot;&gt;&lt;/iframe&gt;. we use jekyll system to rewrite and hosted on Github Pages. This project continued for several months and written in my spare time.&lt;/p&gt;
 &lt;p&gt;As you know, all pages are static. we think that this would be more fast than using backend router. The most important thing is that Github Pages is free. we also thought about using frondend history router to rewrite this project, but Github Pages don't support the nginx rule. However we have permission to use 404 page, but useing the 404 page as the frontend router is very crazy idea. So at last we use the jekyll system to generate the static pages.&lt;/p&gt;

@@ -2,10 +2,10 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
 
   <title><![CDATA[Mermaid - W3cub Blog]]></title>
-  <link href="http://blog.w3cub.com/blog/tags/mermaid/atom.xml" rel="self"/>
-  <link href="http://blog.w3cub.com/"/>
-  <updated>2026-08-23T05:26:25.197Z</updated>
-  <id>http://blog.w3cub.com/</id>
+  <link href="https://blog.w3cub.com/blog/tags/mermaid/atom.xml" rel="self"/>
+  <link href="https://blog.w3cub.com/"/>
+  <updated>2026-08-23T16:41:37.182Z</updated>
+  <id>https://blog.w3cub.com/</id>
   <author>
     <name><![CDATA[Terry Cai]]></name>
   </author>
@@ -13,9 +13,9 @@
 
   <entry>
     <title type="html"><![CDATA[From Jekyll to VitePress: The Progressive Evolution of This Blog]]></title>
-    <link href="http://blog.w3cub.com/blog/2026/08/23/project-evolution/"/>
+    <link href="https://blog.w3cub.com/blog/2026/08/23/project-evolution/"/>
     <updated>2026-08-23T10:00:00+08:00</updated>
-    <id>http://blog.w3cub.com/blog/2026/08/23/project-evolution/</id>
+    <id>https://blog.w3cub.com/blog/2026/08/23/project-evolution/</id>
 <content type="html"><![CDATA[&lt;p&gt;[TOC]&lt;/p&gt;
 &lt;p&gt;This blog is eleven years old. It has survived Octopress, Jekyll 2, Jekyll 3, a&lt;br&gt;
 couple of domain moves, and now — a rebuild on &lt;a href=&quot;https://vitepress.dev/&quot;&gt;VitePress&lt;/a&gt;.&lt;/p&gt;

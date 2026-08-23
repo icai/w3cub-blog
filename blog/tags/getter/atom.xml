@@ -2,10 +2,10 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
 
   <title><![CDATA[getter - W3cub Blog]]></title>
-  <link href="http://blog.w3cub.com/blog/tags/getter/atom.xml" rel="self"/>
-  <link href="http://blog.w3cub.com/"/>
-  <updated>2026-08-23T05:26:25.197Z</updated>
-  <id>http://blog.w3cub.com/</id>
+  <link href="https://blog.w3cub.com/blog/tags/getter/atom.xml" rel="self"/>
+  <link href="https://blog.w3cub.com/"/>
+  <updated>2026-08-23T16:41:37.181Z</updated>
+  <id>https://blog.w3cub.com/</id>
   <author>
     <name><![CDATA[Terry Cai]]></name>
   </author>
@@ -13,9 +13,9 @@
 
   <entry>
     <title type="html"><![CDATA[javascript类库中和编程语言中getter和setter]]></title>
-    <link href="http://blog.w3cub.com/blog/2013/08/17/javascript-lib-and-other-programming-language-s-getter-and-setter/"/>
+    <link href="https://blog.w3cub.com/blog/2013/08/17/javascript-lib-and-other-programming-language-s-getter-and-setter/"/>
     <updated>2013-08-17T23:16:31+08:00</updated>
-    <id>http://blog.w3cub.com/blog/2013/08/17/javascript-lib-and-other-programming-language-s-getter-and-setter/</id>
+    <id>https://blog.w3cub.com/blog/2013/08/17/javascript-lib-and-other-programming-language-s-getter-and-setter/</id>
 <content type="html"><![CDATA[&lt;p&gt;1.backbonejs中的getter和setter&lt;/p&gt;
 &lt;p&gt;所说的backbonejs中的getter和setter就是内部自定义get和set方法，set方法嵌入了&lt;code&gt;Pub/Sub模型&lt;/code&gt;,&lt;br&gt;
 例如 &lt;code&gt;book.on(&amp;quot;change:title change:author&amp;quot;, ...);&lt;/code&gt;当&lt;code&gt;book.set('title':'othertitle');&lt;/code&gt;触发&lt;code&gt;change&lt;/code&gt;对用的&lt;code&gt;function&lt;/code&gt;,&lt;br&gt;
