@@ -208,7 +208,7 @@ watch(
         Powered by <a href="https://vitepress.dev/">VitePress</a>, Hosted by
         <a href="https://pages.github.com">Github Pages</a>.<br />
         Design credit: <a href="http://shashankmehta.in/archive/2012/greyshade.html">Shashank Mehta</a>.
-        <a href="https://github.com/icai/icai.github.io/tree/source" target="_blank">Source Code</a>.
+        <a href="https://github.com/icai/icai.github.io" target="_blank">Source Code</a>.
         {{ site.copyright }}
       </footer>
     </div>

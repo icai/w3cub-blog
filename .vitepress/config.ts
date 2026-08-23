@@ -15,7 +15,7 @@ import { markdownItMermaid } from '../plugins/markdown-mermaid'
 // 以 .html 结尾 -> 文件式 URL（/blog/2012/11/10/slug.html），其余占位符见插件类型注释。
 const blog = createW3cubBlog({
   postsDir: 'docs/_posts',
-  baseUrl: 'http://blog.w3cub.com',
+  baseUrl: 'https://blog.w3cub.com',
   pageSize: 10,
   feedCount: 20,
   generateTaxonomyPages: true,
@@ -94,11 +94,11 @@ export default defineConfig({
     ['link', { rel: 'icon', href: '/favicon.png' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:title', content: 'W3cub Blog' }],
-    ['meta', { property: 'og:description', content: "Terry Cai's personal technical blog. Creator of NueZip, ClipboxAI, Nicasa and more." }],
-    ['meta', { property: 'og:url', content: 'http://blog.w3cub.com' }],
+    ['meta', { property: 'og:description', content: "W3cub technical blog. Creator of NueZip, ClipboxAI, Nicasa and more." }],
+    ['meta', { property: 'og:url', content: 'https://blog.w3cub.com' }],
     ['meta', { name: 'twitter:card', content: 'summary' }],
     ['meta', { name: 'twitter:title', content: 'W3cub Blog' }],
-    ['meta', { name: 'twitter:description', content: "Terry Cai's personal technical blog." }],
+    ['meta', { name: 'twitter:description', content: "W3cub technical blog. Creator of NueZip, ClipboxAI, Nicasa and more." }],
     ['link', { rel: 'alternate', type: 'application/rss+xml', href: '/atom.xml' }],
     ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css?family=Open+Sans:400,600,700' }],
     // MathJax（对齐旧站 rdiscount generate_toc + math 支持）

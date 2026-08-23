@@ -61,7 +61,7 @@ export interface W3cubSiteConfig {
 }
 
 export const siteConfig: W3cubSiteConfig = {
-  url: 'http://blog.w3cub.com',
+  url: 'https://blog.w3cub.com',
   lang: 'en',
   title: "W3cub Blog",
   subtitle: 'macOS Developer & Open Source Creator',
