@@ -489,7 +489,17 @@ body.blog #content.inner {
     line-height: normal;
     color: inherit;
 
+    // 渲染前 <pre> 里是未渲染的源码文本：用 min-height 预留空间并隐藏文本，
+    // 避免异步渲染期间源码文本撑高页面、导致窗口滚动条先出现再消失的抖动；
+    // 渲染完成（.mermaid-rendered）或失败（.mermaid-error）后切回自然高度。
+    // 用状态 class 而非 :has(svg) 切换高度，避免异步渲染后触发 layout shift。
+    min-height: 220px;
+    overflow: hidden;
+    color: transparent;
+
     svg {
+      display: block;
+      margin: 0 auto;
       max-width: 100%;
       height: auto;
     }
@@ -521,6 +531,14 @@ body.blog #content.inner {
       color: inherit;
       text-align: center;
       text-decoration: none;
+    }
+
+    // 渲染完成 / 失败后恢复自然高度与可见性
+    &.mermaid-rendered,
+    &.mermaid-error {
+      min-height: 0;
+      overflow: visible;
+      color: inherit;
     }
 
     &.mermaid-error {

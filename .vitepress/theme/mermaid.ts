@@ -27,6 +27,9 @@ export async function renderMermaid(root: ParentNode = document): Promise<void> 
     try {
       const { svg } = await mermaid.render(id, node.textContent ?? '')
       node.innerHTML = svg
+      // 渲染完成：切到自然高度（配合 CSS 里 .mermaid-rendered 恢复 overflow/颜色，
+      // 用状态 class 而非 :has(svg) 切换高度，避免异步渲染后触发 layout shift）
+      node.classList.add('mermaid-rendered')
     } catch (err) {
       // 单个图失败不影响其余图与页面渲染
       console.error('[mermaid] render failed:', err)
