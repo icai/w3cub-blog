@@ -4,7 +4,7 @@ import { useData } from 'vitepress'
 import { Calendar, FolderOpen, MessageSquare, ArrowLeft, ArrowRight, ArrowRight as ArrowRightSm } from '@lucide/vue'
 import posts from 'virtual:w3cub:posts'
 import categoriesData from 'virtual:w3cub:categories'
-import type { W3cubTaxonomy } from '../../../plugins/w3cub-blog'
+import type { W3cubTaxonomy } from '@w3cub/blog'
 
 // 分类名 -> slug 映射，用于渲染可点击的分类链接
 const catSlug = new Map(categoriesData.map((c: W3cubTaxonomy) => [c.name, c.slug]))

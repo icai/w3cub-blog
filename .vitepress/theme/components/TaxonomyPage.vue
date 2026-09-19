@@ -4,7 +4,7 @@ import { useData } from 'vitepress'
 import { CalendarDays, FolderOpen, MessageSquare, Tags } from '@lucide/vue'
 import tags from 'virtual:w3cub:tags'
 import categories from 'virtual:w3cub:categories'
-import type { W3cubPost, W3cubTaxonomy } from '../../../plugins/w3cub-blog'
+import type { W3cubPost, W3cubTaxonomy } from '@w3cub/blog'
 
 // 标签/分类详情页由博客插件动态路由模板（docs/blog/tags|categories/[slug].md）生成，
 // type 与 slug 均来自 VitePress Dynamic Routes 注入的 page.params

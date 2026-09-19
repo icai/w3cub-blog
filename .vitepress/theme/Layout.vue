@@ -9,7 +9,7 @@ import posts from 'virtual:w3cub:posts'
 import site from 'virtual:w3cub:site'
 import tagsData from 'virtual:w3cub:tags'
 import categoriesData from 'virtual:w3cub:categories'
-import type { W3cubPost, W3cubTaxonomy } from '../../plugins/w3cub-blog'
+import type { W3cubPost, W3cubTaxonomy } from '@w3cub/blog'
 
 const route = useRoute()
 

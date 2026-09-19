@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { hanziToPinyin } from '../../../../plugins/pinyin'
+import { hanziToPinyin } from '@w3cub/blog/pinyin'
 
 const content = ref('')
 const result = ref('')

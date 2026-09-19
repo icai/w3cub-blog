@@ -8,31 +8,31 @@ declare module '*.vue' {
 }
 
 declare module 'virtual:w3cub:posts' {
-  import type { W3cubPost } from '../plugins/w3cub-blog'
+  import type { W3cubPost } from '@w3cub/blog'
   const posts: W3cubPost[]
   export default posts
 }
 
 declare module 'virtual:w3cub:categories' {
-  import type { W3cubTaxonomy } from '../plugins/w3cub-blog'
+  import type { W3cubTaxonomy } from '@w3cub/blog'
   const categories: W3cubTaxonomy[]
   export default categories
 }
 
 declare module 'virtual:w3cub:tags' {
-  import type { W3cubTaxonomy } from '../plugins/w3cub-blog'
+  import type { W3cubTaxonomy } from '@w3cub/blog'
   const tags: W3cubTaxonomy[]
   export default tags
 }
 
 declare module 'virtual:w3cub:archives' {
-  import type { W3cubArchiveGroup } from '../plugins/w3cub-blog'
+  import type { W3cubArchiveGroup } from '@w3cub/blog'
   const archives: W3cubArchiveGroup[]
   export default archives
 }
 
 declare module 'virtual:w3cub:page:*' {
-  import type { W3cubPost } from '../plugins/w3cub-blog'
+  import type { W3cubPost } from '@w3cub/blog'
   const page: { items: W3cubPost[]; page: number; totalPages: number; total: number }
   export default page
 }

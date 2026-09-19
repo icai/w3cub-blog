@@ -52,8 +52,8 @@ data flow one-directional and testable.
 
 ### 4. Permalinks & rewrites
 
-URLs are Jekyll-style **templates** (shared `plugins/permalink.ts`), fully
-configurable per content type:
+URLs are Jekyll-style **templates** (shared `packages/blog/src/permalink.ts`, re-exported
+from `@w3cub/blog`), fully configurable per content type:
 
 ```yaml
 # .vitepress/config.ts

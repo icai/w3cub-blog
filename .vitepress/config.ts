@@ -1,9 +1,10 @@
 import { defineConfig } from 'vitepress'
-import { createW3cubBlog } from '../plugins/w3cub-blog'
-import { createHtmlPages } from '../plugins/html-pages'
-import { createSlides } from '../plugins/slides'
-import { markdownTocPlugin } from '../plugins/markdown-toc'
-import { markdownItMermaid } from '../plugins/markdown-mermaid'
+import { createW3cubBlog } from '@w3cub/blog'
+import { createHtmlPages } from '../plugins/html-pages.js'
+import { createSlides } from '../plugins/slides.js'
+import { markdownTocPlugin } from '../plugins/markdown-toc.js'
+import { markdownItMermaid } from '../plugins/markdown-mermaid.js'
+import { siteConfig } from '../plugins/site-config.js'
 
 // 初始化博客插件：扫描 docs/_posts，按 permalink 生成文章 URL（默认 /blog/:year/:month/:day/:title/）
 // 标签/分类详情页（/blog/tags|categories/<slug>/）与分页（/posts/<n>/）为有规律的数据驱动页面，
@@ -21,6 +22,7 @@ const blog = createW3cubBlog({
   generateTaxonomyPages: true,
   generatePaginationPages: true,
   permalink: '/blog/:year/:month/:day/:title/',
+  site: siteConfig,
 })
 
 // 初始化 HTML 页面数据源插件：扫描 docs/_tools 的 HTML 数据源，
@@ -165,14 +167,7 @@ export default defineConfig({
     ssr: {
       noExternal: ['@lucide/vue'],
     },
-    // 使用 Dart Sass 现代编译器 API，消除 legacy-js-api 弃用警告
-    css: {
-      preprocessorOptions: {
-        scss: {
-          api: 'modern-compiler',
-        },
-      },
-    },
+    // Vite 8 默认使用 Dart Sass 现代编译器 API，无需再指定 scss.api
   },
 
   // VitePress 会把 plugin-vue 选项放在顶层 vue 键下

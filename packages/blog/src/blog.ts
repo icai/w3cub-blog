@@ -12,12 +12,11 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
-import { hanziToPinyin } from './pinyin'
+import { hanziToPinyin } from './pinyin.js'
 import type { Plugin } from 'vite'
 import type { PageData, SiteConfig } from 'vitepress'
 import MarkdownIt from 'markdown-it'
-import { siteConfig, type W3cubSiteConfig } from './site-config'
-import { permalinkToMdPath, permalinkUrl, type PermalinkVars } from './permalink'
+import { permalinkToMdPath, permalinkUrl, type PermalinkVars } from './permalink.js'
 
 /* ------------------------------------------------------------------ */
 /* 类型定义                                                             */
@@ -73,6 +72,17 @@ export interface W3cubTaxonomy {
   posts: W3cubPost[]
 }
 
+/**
+ * 站点全局配置的最小接口。
+ * 博客插件仅消费 title / author / url 用于 feed / sitemap；
+ * 其余字段原样透传到 virtual:w3cub:site 供主题读取（本站传入 plugins/site-config.ts）。
+ */
+export interface BlogSite {
+  url?: string
+  title?: string
+  author?: string
+}
+
 export interface W3cubBlogOptions {
   /** _posts 目录（相对项目根） */
   postsDir?: string
@@ -108,8 +118,10 @@ export interface W3cubBlogOptions {
    * 关闭后 /posts/<n>/ 将不再产出页面（首页第 1 页不受影响）。
    */
   generatePaginationPages?: boolean
-  /** 站点全局配置（标题/作者/社交/Disqus/GA 等），默认见 site-config.ts */
-  site?: W3cubSiteConfig
+  /** 站点全局配置（标题/作者/社交等），透传到 virtual:w3cub:site；title/author/url 用于 feed/sitemap。 */
+  site?: BlogSite
+  /** 标签/分类 slug 生成函数，默认对中文做拼音、其余按小写连字符规则。可按需覆盖。 */
+  slugify?: (name: string) => string
 }
 
 /* ------------------------------------------------------------------ */
@@ -216,6 +228,7 @@ function postPermalinkVars(
   day: string,
   slug: string,
   categories: string[],
+  slugify: (name: string) => string,
 ): PermalinkVars {
   return {
     year,
@@ -224,7 +237,7 @@ function postPermalinkVars(
     title: slug,
     slug,
     name: slug,
-    categories: categories.map((c) => toUrl(c)).join('/'),
+    categories: categories.map((c) => slugify(c)).join('/'),
     i_month: String(Number(month)),
     i_day: String(Number(day)),
     short_year: year.slice(2),
@@ -250,14 +263,15 @@ export function createW3cubBlog(options: W3cubBlogOptions = {}) {
   const postsDir = path.resolve(process.cwd(), options.postsDir ?? 'docs/_posts')
   const routePrefix = (options.routePrefix ?? '/blog').replace(/\/+$/, '')
   const permalink = options.permalink ?? `${routePrefix}/:year/:month/:day/:title/`
-  const baseUrl = (options.baseUrl ?? siteConfig.url).replace(/\/+$/, '')
+  const baseUrl = (options.baseUrl ?? 'https://example.com').replace(/\/+$/, '')
   const pageSize = options.pageSize ?? 10
   const feedCount = options.feedCount ?? 20
   const taxonomyPageDir = path.resolve(process.cwd(), options.taxonomyPageDir ?? 'docs/blog')
   const paginationPageDir = path.resolve(process.cwd(), options.paginationPageDir ?? 'docs/posts')
   const generateTaxonomyPages = options.generateTaxonomyPages !== false
   const generatePaginationPages = options.generatePaginationPages !== false
-  const site: W3cubSiteConfig = { ...siteConfig, ...options.site, url: baseUrl }
+  const slugify = options.slugify ?? toUrl
+  const site: BlogSite = { ...(options.site ?? {}), url: baseUrl }
 
   let posts: W3cubPost[] = []
   const md = new MarkdownIt({ html: true, breaks: true, linkify: true })
@@ -286,7 +300,7 @@ export function createW3cubBlog(options: W3cubBlogOptions = {}) {
           ? [String(data.tags)]
           : []
 
-      const route = permalinkUrl(permalink, postPermalinkVars(year, month, day, slug, categories))
+      const route = permalinkUrl(permalink, postPermalinkVars(year, month, day, slug, categories, slugify))
       const dateStr = String(data.date || `${year}-${month}-${day}`)
       const comments = data.comments !== false
       const statement = data.statement === true
@@ -342,7 +356,7 @@ export function createW3cubBlog(options: W3cubBlogOptions = {}) {
       }
     }
     return [...map.entries()]
-      .map(([name, ps]) => ({ name, slug: toUrl(name), count: ps.length, posts: ps }))
+      .map(([name, ps]) => ({ name, slug: slugify(name), count: ps.length, posts: ps }))
       .sort((a, b) => a.name.localeCompare(b.name))
   }
 
@@ -355,7 +369,7 @@ export function createW3cubBlog(options: W3cubBlogOptions = {}) {
       }
     }
     return [...map.entries()]
-      .map(([name, ps]) => ({ name, slug: toUrl(name), count: ps.length, posts: ps }))
+      .map(([name, ps]) => ({ name, slug: slugify(name), count: ps.length, posts: ps }))
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
   }
 
@@ -543,7 +557,7 @@ export function createW3cubBlog(options: W3cubBlogOptions = {}) {
       )
       const url = permalinkUrl(
         permalink,
-        postPermalinkVars(year, month, day, slug, post?.categories ?? []),
+        postPermalinkVars(year, month, day, slug, post?.categories ?? [], slugify),
       )
       return permalinkToMdPath(url)
     }
@@ -652,7 +666,7 @@ export function createW3cubBlog(options: W3cubBlogOptions = {}) {
   <updated>${opts.updated ?? new Date().toISOString()}</updated>
   <id>${baseUrl}/</id>
   <author>
-    <name><![CDATA[${site.author}]]></name>
+    <name><![CDATA[${site.author ?? ''}]]></name>
   </author>
   <generator uri="https://vitepress.dev/">VitePress + w3cub-blog plugin</generator>
 
@@ -666,7 +680,7 @@ ${entries.join('\n')}
     scan()
 
     // 主站 atom.xml
-    const atomTitle = site.title || siteConfig.site.title
+    const atomTitle = site.title ?? 'Blog'
     fs.writeFileSync(
       path.join(outDir, 'atom.xml'),
       renderAtom({ title: atomTitle, selfUrl: '/atom.xml', items: posts.slice(0, feedCount) }),

@@ -38,7 +38,7 @@ import path from 'node:path'
 import { load as yamlLoad } from 'js-yaml'
 import type { Plugin } from 'vite'
 import type { PageData, SiteConfig } from 'vitepress'
-import { extractStagingParam, permalinkToMdPath, permalinkUrl, type PermalinkVars } from './permalink'
+import { extractStagingParam, permalinkToMdPath, permalinkUrl, type PermalinkVars } from '@w3cub/blog'
 
 /* ------------------------------------------------------------------ */
 /* 类型定义                                                             */

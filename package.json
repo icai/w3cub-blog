@@ -9,10 +9,10 @@
     "doc": "docs"
   },
   "scripts": {
-    "dev": "vitepress dev",
-    "build": "vitepress build",
+    "dev": "pnpm --filter @w3cub/blog build && vitepress dev",
+    "build": "pnpm --filter @w3cub/blog build && vitepress build",
     "preview": "vitepress preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "pnpm --filter @w3cub/blog build && tsc --noEmit"
   },
   "keywords": [
     "macOS",
@@ -27,15 +27,16 @@
     "@lucide/vue": "^1.33.0",
     "mermaid": "^11.17.0",
     "sass": "^1.103.1",
-    "vitepress": "^1.6.4"
+    "vitepress": "^2.0.0-alpha.20"
   },
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",
     "@types/markdown-it": "^14.2.0",
     "@types/node": "^26.2.0",
+    "@w3cub/blog": "workspace:*",
     "js-yaml": "^5.3.0",
     "markdown-it": "^15.0.0",
     "typescript": "^7.0.2",
-    "vite": "^5.4.21"
+    "vite": "^8.3.0"
   }
 }

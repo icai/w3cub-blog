@@ -3,7 +3,7 @@ import { MessageSquare } from '@lucide/vue'
 import { computed, nextTick, onMounted, watch } from 'vue'
 import { useRoute } from 'vitepress'
 import posts from 'virtual:w3cub:posts'
-import type { W3cubPost } from '../../../plugins/w3cub-blog'
+import type { W3cubPost } from '@w3cub/blog'
 
 const route = useRoute()
 

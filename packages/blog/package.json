@@ -1,0 +1,47 @@
+{
+  "name": "@w3cub/blog",
+  "version": "0.1.0",
+  "description": "Jekyll-for-VitePress: scan Markdown posts and expose posts, tags, categories, archives, pagination and Atom feeds — configured through Jekyll-style permalink templates, powered by VitePress.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./pinyin": {
+      "types": "./dist/pinyin.d.ts",
+      "default": "./dist/pinyin.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "keywords": [
+    "vitepress",
+    "blog",
+    "jekyll",
+    "permalink",
+    "static-site",
+    "atom"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "markdown-it": "^15.0.0",
+    "vite": "^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0",
+    "vitepress": "^1.0.0 || ^2.0.0-alpha.0"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^26.2.0",
+    "markdown-it": "^15.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0",
+    "vitepress": "^2.0.0-alpha.20"
+  }
+}

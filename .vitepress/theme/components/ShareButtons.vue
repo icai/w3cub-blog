@@ -4,7 +4,7 @@ import { useRoute } from 'vitepress'
 import { Share2, X } from '@lucide/vue'
 import posts from 'virtual:w3cub:posts'
 import site from 'virtual:w3cub:site'
-import type { W3cubPost } from '../../../plugins/w3cub-blog'
+import type { W3cubPost } from '@w3cub/blog'
 
 const route = useRoute()
 

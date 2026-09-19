@@ -42,11 +42,10 @@ flowchart TB
 
 | File | Responsibility |
 | --- | --- |
-| [w3cub-blog.ts](../plugins/w3cub-blog.ts) | Scans `docs/_posts`, builds post/tag/category data, pagination, archives, `atom.xml` feeds and `sitemap.xml` |
+| [@w3cub/blog](../packages/blog/src/index.ts) | Extracted reusable blog layer: scans `docs/_posts`, builds post/tag/category data, pagination, archives, `atom.xml` feeds and `sitemap.xml`; exposes permalink engine + pinyin slugify |
 | [slides.ts](../plugins/slides.ts) | Scans `docs/_slides`, splits decks by `{% slide %}` tags, renders each slide to HTML with its own markdown-it instance |
 | [html-pages.ts](../plugins/html-pages.ts) | Scans legacy `docs/_tools` HTML sources, keeps inline styles/scripts, generates tool page stubs |
 | [site-config.ts](../plugins/site-config.ts) | Centralizes site identity (title, avatar, nav, social links, mottos) and exposes it via `virtual:w3cub:site` |
-| [permalink.ts](../plugins/permalink.ts) | Shared Jekyll-style permalink template engine (`/blog/:year/:month/:day/:title/`) used by all three content plugins |
 | [markdown-toc.ts](../plugins/markdown-toc.ts) | markdown-it plugin: `[TOC]` → generated table of contents |
 | [markdown-mermaid.ts](../plugins/markdown-mermaid.ts) | markdown-it plugin: ```mermaid fences → `<pre class="mermaid">` placeholders rendered to SVG in the browser |
 

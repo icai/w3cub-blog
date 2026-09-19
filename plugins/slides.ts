@@ -37,8 +37,8 @@ import { load as yamlLoad } from 'js-yaml'
 import type { Plugin } from 'vite'
 import type { PageData, SiteConfig } from 'vitepress'
 import MarkdownIt from 'markdown-it'
-import { markdownItMermaid } from './markdown-mermaid'
-import { extractStagingParam, permalinkToMdPath, permalinkUrl, type PermalinkVars } from './permalink'
+import { markdownItMermaid } from './markdown-mermaid.js'
+import { extractStagingParam, permalinkToMdPath, permalinkUrl, type PermalinkVars } from '@w3cub/blog'
 
 /* ------------------------------------------------------------------ */
 /* 类型定义                                                             */
