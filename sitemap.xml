@@ -4,6 +4,9 @@
     <loc>https://blog.w3cub.com/</loc>
   </url>
   <url>
+    <loc>https://blog.w3cub.com/blog/2026/12/15/nicasa-3-1-6-faster-image-viewing-smoother-editing/</loc>
+  </url>
+  <url>
     <loc>https://blog.w3cub.com/blog/2026/08/23/project-evolution/</loc>
   </url>
   <url>
@@ -163,7 +166,13 @@
     <loc>https://blog.w3cub.com/blog/tags/javascript/</loc>
   </url>
   <url>
+    <loc>https://blog.w3cub.com/blog/tags/app-store/</loc>
+  </url>
+  <url>
     <loc>https://blog.w3cub.com/blog/tags/jekyll/</loc>
+  </url>
+  <url>
+    <loc>https://blog.w3cub.com/blog/tags/macos/</loc>
   </url>
   <url>
     <loc>https://blog.w3cub.com/blog/tags/mysql/</loc>
@@ -172,10 +181,16 @@
     <loc>https://blog.w3cub.com/blog/tags/octopress/</loc>
   </url>
   <url>
+    <loc>https://blog.w3cub.com/blog/tags/productivity/</loc>
+  </url>
+  <url>
     <loc>https://blog.w3cub.com/blog/tags/7z/</loc>
   </url>
   <url>
-    <loc>https://blog.w3cub.com/blog/tags/app-store/</loc>
+    <loc>https://blog.w3cub.com/blog/tags/ai/</loc>
+  </url>
+  <url>
+    <loc>https://blog.w3cub.com/blog/tags/annotation/</loc>
   </url>
   <url>
     <loc>https://blog.w3cub.com/blog/tags/architecture/</loc>
@@ -232,6 +247,12 @@
     <loc>https://blog.w3cub.com/blog/tags/groupby/</loc>
   </url>
   <url>
+    <loc>https://blog.w3cub.com/blog/tags/image-editing/</loc>
+  </url>
+  <url>
+    <loc>https://blog.w3cub.com/blog/tags/image-viewer/</loc>
+  </url>
+  <url>
     <loc>https://blog.w3cub.com/blog/tags/java/</loc>
   </url>
   <url>
@@ -247,9 +268,6 @@
     <loc>https://blog.w3cub.com/blog/tags/linux/</loc>
   </url>
   <url>
-    <loc>https://blog.w3cub.com/blog/tags/macos/</loc>
-  </url>
-  <url>
     <loc>https://blog.w3cub.com/blog/tags/markdown/</loc>
   </url>
   <url>
@@ -262,6 +280,9 @@
     <loc>https://blog.w3cub.com/blog/tags/n2017/</loc>
   </url>
   <url>
+    <loc>https://blog.w3cub.com/blog/tags/nicasa/</loc>
+  </url>
+  <url>
     <loc>https://blog.w3cub.com/blog/tags/node/</loc>
   </url>
   <url>
@@ -271,13 +292,13 @@
     <loc>https://blog.w3cub.com/blog/tags/procedure/</loc>
   </url>
   <url>
-    <loc>https://blog.w3cub.com/blog/tags/productivity/</loc>
-  </url>
-  <url>
     <loc>https://blog.w3cub.com/blog/tags/progressive-enhancement/</loc>
   </url>
   <url>
     <loc>https://blog.w3cub.com/blog/tags/project/</loc>
+  </url>
+  <url>
+    <loc>https://blog.w3cub.com/blog/tags/psd/</loc>
   </url>
   <url>
     <loc>https://blog.w3cub.com/blog/tags/rar/</loc>
@@ -290,6 +311,9 @@
   </url>
   <url>
     <loc>https://blog.w3cub.com/blog/tags/rvm/</loc>
+  </url>
+  <url>
+    <loc>https://blog.w3cub.com/blog/tags/screenshot/</loc>
   </url>
   <url>
     <loc>https://blog.w3cub.com/blog/tags/search/</loc>
@@ -326,6 +350,9 @@
   </url>
   <url>
     <loc>https://blog.w3cub.com/blog/tags/w3cub/</loc>
+  </url>
+  <url>
+    <loc>https://blog.w3cub.com/blog/tags/webp/</loc>
   </url>
   <url>
     <loc>https://blog.w3cub.com/blog/tags/workflow/</loc>
