@@ -81,3 +81,9 @@ If you do more than screenshot annotation, this release has some advanced capabi
 From 2.8.3 to 3.1.6, these three months can be summed up in one sentence: **make the everyday features solid**.
 
 If you're still on an old version, update to 3.1.6 on the Mac App Store, or grab the installer from the project's release page. Have feedback or something you'd like to see? Tell us in the comments.
+
+---
+
+🚀 **Ready to give Nicasa a try?**
+
+[**Download on the Mac App Store** →](https://apps.apple.com/us/app/nicasa-image-viewer/id6756032669?mt=12) | [**Official Website: nicasa.w3cub.com** →](https://nicasa.w3cub.com/) | [**Free Chrome Extension** →](https://chromewebstore.google.com/detail/nicasa-image-viewer/cihceekeiedkinpjjjfehlgjdhpeokbj)
